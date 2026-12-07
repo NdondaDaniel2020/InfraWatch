@@ -40,7 +40,7 @@ async def test_calculate_device_sla(mock_uow_and_session) -> None:
     """Valida cálculo de disponibilidade SLA de dispositivo com incidentes e janela de manutenção."""
     mock_uow, _ = mock_uow_and_session
     service = SlaService(uow_or_session=mock_uow)
-    service._incident_repo = AsyncMock()
+    service._incident_service = AsyncMock()
     service._repo = AsyncMock()
 
     device_id = uuid4()
@@ -57,7 +57,7 @@ async def test_calculate_device_sla(mock_uow_and_session) -> None:
     )
     inc.started_at = start_period + timedelta(days=1)
     inc.resolved_at = inc.started_at + timedelta(hours=1)
-    service._incident_repo.list_for_sla.return_value = [inc]
+    service._incident_service.list_for_sla.return_value = [inc]
 
     # Simular janela aprovada de 30 minutos que sobrepõe
     mw = MaintenanceWindow(
