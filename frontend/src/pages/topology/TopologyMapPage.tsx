@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ReactFlow,
   Background,
@@ -66,6 +66,7 @@ export const TopologyMapPage: React.FC<TopologyMapPageProps> = ({
   initialViewState = "nominal",
 }) => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { user } = useAuth();
   const isGlobalOperator = user?.role === "SUPER_ADMIN" || user?.role === "NOC_OPERATOR";
 
@@ -243,16 +244,58 @@ export const TopologyMapPage: React.FC<TopologyMapPageProps> = ({
 
   const handleNodeDragStop = useCallback(
     async (_event: unknown, node: Node) => {
-      if (!isEditMode || !effectiveOrgId) return;
+      if (!isEditMode) {
+        setNodes((prev) =>
+          prev.map((n) => {
+            const orig = rawNodes.find((r) => r.id === n.id);
+            if (!orig) return n;
+            return {
+              ...n,
+              position: {
+                x:
+                  orig.positionX ??
+                  INITIAL_NODE_POSITIONS[orig.id]?.x ??
+                  INITIAL_NODE_POSITIONS[orig.label]?.x ??
+                  200,
+                y:
+                  orig.positionY ??
+                  INITIAL_NODE_POSITIONS[orig.id]?.y ??
+                  INITIAL_NODE_POSITIONS[orig.label]?.y ??
+                  200,
+              },
+            };
+          })
+        );
+        toast.info("Ative o Modo Edição para mover e salvar a posição dos nós.", {
+          duration: 2500,
+        });
+        return;
+      }
+      if (!effectiveOrgId) return;
+      const roundedX = Math.round(node.position.x);
+      const roundedY = Math.round(node.position.y);
       try {
         await topologyApi.updateNodePosition(
           node.id,
           {
-            position_x: Math.round(node.position.x),
-            position_y: Math.round(node.position.y),
+            position_x: roundedX,
+            position_y: roundedY,
           },
           effectiveOrgId
         );
+        queryClient.setQueryData(
+          ["topologyGraph", effectiveOrgId],
+          (oldData: { nodes?: TopologyDeviceData[]; edges?: unknown[] } | undefined) => {
+            if (!oldData?.nodes) return oldData;
+            return {
+              ...oldData,
+              nodes: oldData.nodes.map((n) =>
+                n.id === node.id ? { ...n, positionX: roundedX, positionY: roundedY } : n
+              ),
+            };
+          }
+        );
+        await queryClient.invalidateQueries({ queryKey: ["topologyGraph", effectiveOrgId] });
         toast.success("Posição do nó atualizada no canvas.", { duration: 1500 });
       } catch (err) {
         toast.error(
@@ -260,7 +303,7 @@ export const TopologyMapPage: React.FC<TopologyMapPageProps> = ({
         );
       }
     },
-    [effectiveOrgId, isEditMode]
+    [effectiveOrgId, isEditMode, queryClient, rawNodes]
   );
 
   // Mapeia os dados dos nós para o formato do React Flow
