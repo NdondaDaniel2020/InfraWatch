@@ -134,6 +134,9 @@ describe("Central de Configurações do Sistema (Issue #268)", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Testar Conexão In-Process")).toBeInTheDocument();
+      expect(
+        screen.getByDisplayValue("https://glpi.rcsangola.co.ao/apirest.php")
+      ).toBeInTheDocument();
     });
 
     const testBtn = screen.getByText("Testar Conexão In-Process");
