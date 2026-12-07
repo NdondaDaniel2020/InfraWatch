@@ -249,3 +249,58 @@ async def test_stream_backup_events_emits_messages() -> None:
         third_event = await anext(gen)
         assert "event: progress" in third_event
         assert "completed" in third_event
+
+
+@pytest.mark.asyncio
+async def test_get_backup_history_merges_local_and_remote_gdrive_independently(
+    tmp_path: Path,
+) -> None:
+    """Valida verificação independente de existência física local vs Google Drive."""
+    backup_dir = tmp_path / "backups"
+    backup_dir.mkdir()
+
+    # Arquivo apenas local (ex: deletado no Drive)
+    only_local = backup_dir / "infrawatch_backup_20261207_010000.tar.gz"
+    only_local.write_bytes(b"local-only")
+
+    # Arquivo presente em ambos
+    both = backup_dir / "infrawatch_backup_20261207_020000.tar.gz"
+    both.write_bytes(b"local-and-drive")
+
+    remote_mock = {
+        "infrawatch_backup_20261207_020000.tar.gz": {
+            "id": "drive-id-1",
+            "size_bytes": 15,
+            "created_at": "2026-12-07T02:00:00+00:00",
+        },
+        "infrawatch_backup_20261207_030000.tar.gz": {
+            "id": "drive-id-2",
+            "size_bytes": 2048,
+            "created_at": "2026-12-07T03:00:00+00:00",
+        },
+    }
+
+    service = BackupService()
+    with (
+        patch.object(service.settings, "BACKUP_LOCAL_PATH", str(backup_dir)),
+        patch.object(service, "_list_gdrive_backup_files", AsyncMock(return_value=remote_mock)),
+    ):
+        history = await service.get_backup_history()
+
+    assert history.total == 3
+    by_name = {item.filename: item for item in history.items}
+
+    # 1. Só local -> Local SUCCESS, Drive SKIPPED
+    assert by_name[only_local.name].targets.local == "SUCCESS"
+    assert by_name[only_local.name].targets.gdrive == "SKIPPED"
+
+    # 2. Ambos -> Local SUCCESS, Drive SUCCESS
+    assert by_name[both.name].targets.local == "SUCCESS"
+    assert by_name[both.name].targets.gdrive == "SUCCESS"
+
+    # 3. Só Google Drive -> Local SKIPPED (cinza/ausente), Drive SUCCESS (verde)
+    remote_only = by_name["infrawatch_backup_20261207_030000.tar.gz"]
+    assert remote_only.targets.local == "SKIPPED"
+    assert remote_only.targets.gdrive == "SUCCESS"
+    assert remote_only.storage_path == "gdrive://infrawatch_backup_20261207_030000.tar.gz"
+    assert remote_only.size_bytes == 2048
