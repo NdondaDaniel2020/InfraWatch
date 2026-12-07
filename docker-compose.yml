@@ -23,6 +23,45 @@ services:
     networks:
       - infrawatch-net
 
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.23.1
+    container_name: infrawatch-pgbouncer
+    restart: always
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >
+        export DB_PASSWORD=$$(cat /run/secrets/postgres_password 2>/dev/null | tr -d '\r\n');
+        exec /entrypoint.sh /usr/bin/pgbouncer /etc/pgbouncer/pgbouncer.ini
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER:-infrawatch_user}
+      DB_NAME: ${POSTGRES_DB:-infrawatch_db}
+      LISTEN_PORT: 6432
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: 1000
+      DEFAULT_POOL_SIZE: 20
+      MIN_POOL_SIZE: 5
+      RESERVE_POOL_SIZE: 5
+      AUTH_TYPE: scram-sha-256
+      IGNORE_STARTUP_PARAMETERS: extra_float_digits,statement_timeout,lock_timeout
+    ports:
+      - "6432:6432"
+    healthcheck:
+      test: [ "CMD-SHELL", "nc -z 127.0.0.1 6432 || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    secrets:
+      - postgres_password
+    networks:
+      - infrawatch-net
+
   redis:
     image: redis:7.4-alpine
     container_name: infrawatch-redis
@@ -54,6 +93,11 @@ services:
     #   - "8000:8000"
     env_file:
       - ./backend/.env.production
+    environment:
+      PGBOUNCER_HOST: pgbouncer
+      PGBOUNCER_PORT: "6432"
+      DIRECT_POSTGRES_HOST: postgres
+      DIRECT_POSTGRES_PORT: "5432"
     volumes:
       - backup_data:/var/backups/infrawatch:ro
     secrets:
@@ -83,7 +127,7 @@ services:
       - prometheus_metrics_pass
       - rclone_config
     depends_on:
-      postgres:
+      pgbouncer:
         condition: service_healthy
       redis:
         condition: service_healthy
@@ -131,6 +175,11 @@ services:
     command: [ "python", "-m", "src.workers.daemons.probe_worker" ]
     env_file:
       - ./backend/.env.production
+    environment:
+      PGBOUNCER_HOST: pgbouncer
+      PGBOUNCER_PORT: "6432"
+      DIRECT_POSTGRES_HOST: postgres
+      DIRECT_POSTGRES_PORT: "5432"
     secrets:
       - postgres_password
       - redis_password
@@ -157,7 +206,7 @@ services:
       - prometheus_metrics_pass
       - rclone_config
     depends_on:
-      postgres:
+      pgbouncer:
         condition: service_healthy
       redis:
         condition: service_healthy
@@ -175,6 +224,11 @@ services:
     command: [ "python", "-m", "src.workers.daemons.integration_worker" ]
     env_file:
       - ./backend/.env.production
+    environment:
+      PGBOUNCER_HOST: pgbouncer
+      PGBOUNCER_PORT: "6432"
+      DIRECT_POSTGRES_HOST: postgres
+      DIRECT_POSTGRES_PORT: "5432"
     secrets:
       - postgres_password
       - redis_password
@@ -201,7 +255,7 @@ services:
       - prometheus_metrics_pass
       - rclone_config
     depends_on:
-      postgres:
+      pgbouncer:
         condition: service_healthy
       redis:
         condition: service_healthy
@@ -217,6 +271,11 @@ services:
     command: [ "python", "-m", "src.workers.daemons.outbox_relay_worker" ]
     env_file:
       - ./backend/.env.production
+    environment:
+      PGBOUNCER_HOST: pgbouncer
+      PGBOUNCER_PORT: "6432"
+      DIRECT_POSTGRES_HOST: postgres
+      DIRECT_POSTGRES_PORT: "5432"
     secrets:
       - postgres_password
       - redis_password
@@ -243,7 +302,7 @@ services:
       - prometheus_metrics_pass
       - rclone_config
     depends_on:
-      postgres:
+      pgbouncer:
         condition: service_healthy
       redis:
         condition: service_healthy
@@ -259,6 +318,11 @@ services:
     command: [ "python", "-m", "src.workers.daemons.token_cleanup_worker" ]
     env_file:
       - ./backend/.env.production
+    environment:
+      PGBOUNCER_HOST: pgbouncer
+      PGBOUNCER_PORT: "6432"
+      DIRECT_POSTGRES_HOST: postgres
+      DIRECT_POSTGRES_PORT: "5432"
     secrets:
       - postgres_password
       - redis_password
@@ -285,7 +349,7 @@ services:
       - prometheus_metrics_pass
       - rclone_config
     depends_on:
-      postgres:
+      pgbouncer:
         condition: service_healthy
       redis:
         condition: service_healthy
@@ -301,6 +365,11 @@ services:
     command: [ "python", "-m", "src.workers.daemons.zabbix_sync_worker" ]
     env_file:
       - ./backend/.env.production
+    environment:
+      PGBOUNCER_HOST: pgbouncer
+      PGBOUNCER_PORT: "6432"
+      DIRECT_POSTGRES_HOST: postgres
+      DIRECT_POSTGRES_PORT: "5432"
     secrets:
       - postgres_password
       - redis_password
@@ -327,7 +396,7 @@ services:
       - prometheus_metrics_pass
       - rclone_config
     depends_on:
-      postgres:
+      pgbouncer:
         condition: service_healthy
       redis:
         condition: service_healthy
