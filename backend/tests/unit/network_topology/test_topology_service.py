@@ -49,12 +49,19 @@ def mock_session():
 
 
 @pytest.fixture
-def mock_device_repo():
-    repo = MagicMock()
-    repo.find_by_id = AsyncMock(return_value=None)
-    repo.find_by_ids = AsyncMock(return_value=[])
-    repo.save = AsyncMock(side_effect=lambda d: d)
-    return repo
+def mock_device_query_service():
+    svc = MagicMock()
+    svc.get_device_entity = AsyncMock(return_value=None)
+    svc.get_devices_by_ids = AsyncMock(return_value=[])
+    svc.list_devices_by_organization = AsyncMock(return_value=[])
+    return svc
+
+
+@pytest.fixture
+def mock_device_command_service():
+    svc = MagicMock()
+    svc.save_device = AsyncMock(return_value=None)
+    return svc
 
 
 @pytest.fixture
@@ -65,12 +72,20 @@ def mock_telemetry_service():
 
 
 @pytest.fixture
-def service(mock_session, mock_event_bus, mock_repo, mock_device_repo, mock_telemetry_service):
+def service(
+    mock_session,
+    mock_event_bus,
+    mock_repo,
+    mock_device_query_service,
+    mock_device_command_service,
+    mock_telemetry_service,
+):
     return TopologyService(
         uow_or_session=mock_session,
         event_bus=mock_event_bus,
         repository=mock_repo,
-        device_repo=mock_device_repo,
+        device_query_service=mock_device_query_service,
+        device_command_service=mock_device_command_service,
         telemetry_service=mock_telemetry_service,
     )
 
@@ -222,7 +237,9 @@ async def test_isolate_node_not_found(service, mock_repo):
 
 
 @pytest.mark.asyncio
-async def test_isolate_node_with_associated_device(service, mock_repo, mock_device_repo):
+async def test_isolate_node_with_associated_device(
+    service, mock_repo, mock_device_query_service, mock_device_command_service
+):
     org_id = uuid4()
     node_id = uuid4()
     dev_id = uuid4()
@@ -239,19 +256,19 @@ async def test_isolate_node_with_associated_device(service, mock_repo, mock_devi
     mock_device.organization_id = org_id
     mock_device.status = "UP"
     mock_device.is_paused = False
-    mock_device_repo.find_by_id.return_value = mock_device
+    mock_device_query_service.get_device_entity.return_value = mock_device
 
     await service.isolate_node(node_id, org_id)
 
-    mock_device_repo.find_by_id.assert_awaited_once_with(dev_id)
+    mock_device_query_service.get_device_entity.assert_awaited_once_with(dev_id)
     assert mock_device.status == "MAINTENANCE"
     assert mock_device.is_paused is True
-    mock_device_repo.save.assert_awaited_once_with(mock_device)
+    mock_device_command_service.save_device.assert_awaited_once_with(mock_device)
 
 
 @pytest.mark.asyncio
 async def test_get_graph_enriches_device_and_telemetry(
-    service, mock_repo, mock_device_repo, mock_telemetry_service
+    service, mock_repo, mock_device_query_service, mock_telemetry_service
 ):
     org_id = uuid4()
     dev_id = uuid4()
@@ -269,7 +286,7 @@ async def test_get_graph_enriches_device_and_telemetry(
     mock_device.status = "UP"
     mock_device.thresholds = {"model": "EdgeRouter", "vendor": "Ubiquiti"}
     mock_device.category = "ROUTER"
-    mock_device_repo.find_by_ids.return_value = [mock_device]
+    mock_device_query_service.get_devices_by_ids.return_value = [mock_device]
 
     mock_telemetry_service.get_latest_metrics_for_devices.return_value = {
         dev_id: {"latency_ms": 12.5, "packet_loss": 0.0}
@@ -315,7 +332,7 @@ async def test_update_edge(service, mock_repo):
 
 
 @pytest.mark.asyncio
-async def test_get_available_devices(service, mock_repo, mock_device_repo):
+async def test_get_available_devices(service, mock_repo, mock_device_query_service):
     org_id = uuid4()
     dev1_id = uuid4()
     dev2_id = uuid4()
@@ -334,7 +351,9 @@ async def test_get_available_devices(service, mock_repo, mock_device_repo):
     mock_dev2.ip_address = "10.0.0.2"
     mock_dev2.status = "UP"
 
-    mock_device_repo.find_by_organization = AsyncMock(return_value=[mock_dev1, mock_dev2])
+    mock_device_query_service.list_devices_by_organization = AsyncMock(
+        return_value=[mock_dev1, mock_dev2]
+    )
 
     node = TopologyNode(
         id=uuid4(),
