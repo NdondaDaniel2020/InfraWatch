@@ -74,7 +74,8 @@ export const BackupHistoryTable: React.FC<BackupHistoryTableProps> = ({
    */
   const renderDestinationStatus = (
     status?: BackupTargetStatus,
-    successLabel = "Sync"
+    successLabel = "Sync",
+    skippedLabel = "Não Configurado"
   ) => {
     switch (status) {
       case "SUCCESS":
@@ -105,7 +106,7 @@ export const BackupHistoryTable: React.FC<BackupHistoryTableProps> = ({
             className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-obsidian-850 border border-[#172747] text-slate-500"
           >
             <MinusCircle className="w-3 h-3 text-slate-500" />
-            <span>Não Configurado</span>
+            <span>{skippedLabel}</span>
           </span>
         );
     }
@@ -375,7 +376,7 @@ export const BackupHistoryTable: React.FC<BackupHistoryTableProps> = ({
 
                     {/* 6. DESTINO LOCAL */}
                     <td className="py-3 px-3 whitespace-nowrap text-center">
-                      {renderDestinationStatus(item.targets?.local ?? "SUCCESS", "Salvo")}
+                      {renderDestinationStatus(item.targets?.local ?? "SUCCESS", "Salvo", "Ausente")}
                     </td>
 
                     {/* 7. GOOGLE DRIVE */}
