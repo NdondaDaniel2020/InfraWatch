@@ -55,7 +55,7 @@ export const InfraClusterSettingsTab: React.FC<Props> = ({
   return (
     <div className="space-y-6">
       {/* Header and Trigger */}
-      <div className="bg-[#0f172a]/80 border border-slate-800 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-obsidian-900/80 border border-obsidian-800 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="p-3 bg-indigo-500/10 border border-indigo-500/20 rounded-lg text-indigo-400">
             <Server className="w-6 h-6" />
@@ -128,7 +128,7 @@ export const InfraClusterSettingsTab: React.FC<Props> = ({
       {/* Cluster Resource Overview */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* TimescaleDB Card */}
-        <div className="bg-[#0f172a]/60 border border-slate-800 rounded-xl p-5 space-y-4">
+        <div className="bg-obsidian-900/60 border border-obsidian-800 rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
               <Database className="w-4 h-4 text-cyan-400" />
@@ -149,7 +149,7 @@ export const InfraClusterSettingsTab: React.FC<Props> = ({
                 className={`text-[10px] px-2 py-0.5 rounded-full font-mono ${
                   postgresStatus?.configured
                     ? "bg-cyan-500/10 text-cyan-400 border border-cyan-500/20"
-                    : "bg-slate-800 text-slate-400 border border-slate-700"
+                    : "bg-obsidian-850 text-slate-400 border border-obsidian-700"
                 }`}
               >
                 {postgresStatus?.configured ? "CONFIGURADO" : "NÃO CONFIGURADO"}
@@ -157,11 +157,11 @@ export const InfraClusterSettingsTab: React.FC<Props> = ({
             )}
           </div>
           <div className="space-y-3 text-xs">
-            <div className="flex justify-between items-center py-2 border-b border-slate-800">
+            <div className="flex justify-between items-center py-2 border-b border-obsidian-800">
               <span className="text-slate-400">Endpoint / Host</span>
               <span className="text-slate-200 font-mono">{postgresStatus?.endpoint || "Não informado"}</span>
             </div>
-            <div className="flex justify-between items-center py-2 border-b border-slate-800">
+            <div className="flex justify-between items-center py-2 border-b border-obsidian-800">
               <span className="text-slate-400">Banco de Dados Ativo</span>
               <span className="text-slate-200 font-mono">
                 {typeof postgresStatus?.details?.database === "string"
@@ -169,7 +169,7 @@ export const InfraClusterSettingsTab: React.FC<Props> = ({
                   : "Não informado"}
               </span>
             </div>
-            <div className="flex justify-between items-center py-2 border-b border-slate-800">
+            <div className="flex justify-between items-center py-2 border-b border-obsidian-800">
               <span className="text-slate-400">Pool de Conexões</span>
               <span className="text-slate-200 font-mono">
                 {typeof postgresStatus?.details?.pool_size === "number"
@@ -195,7 +195,7 @@ export const InfraClusterSettingsTab: React.FC<Props> = ({
         </div>
 
         {/* Redis Streams Card */}
-        <div className="bg-[#0f172a]/60 border border-slate-800 rounded-xl p-5 space-y-4">
+        <div className="bg-obsidian-900/60 border border-obsidian-800 rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
               <HardDrive className="w-4 h-4 text-rose-400" />
@@ -216,7 +216,7 @@ export const InfraClusterSettingsTab: React.FC<Props> = ({
                 className={`text-[10px] px-2 py-0.5 rounded-full font-mono ${
                   redisStatus?.configured
                     ? "bg-cyan-500/10 text-cyan-400 border border-cyan-500/20"
-                    : "bg-slate-800 text-slate-400 border border-slate-700"
+                    : "bg-obsidian-850 text-slate-400 border border-obsidian-700"
                 }`}
               >
                 {redisStatus?.configured ? "CONFIGURADO" : "NÃO CONFIGURADO"}
@@ -224,17 +224,17 @@ export const InfraClusterSettingsTab: React.FC<Props> = ({
             )}
           </div>
           <div className="space-y-3 text-xs">
-            <div className="flex justify-between items-center py-2 border-b border-slate-800">
+            <div className="flex justify-between items-center py-2 border-b border-obsidian-800">
               <span className="text-slate-400">Endpoint / Host</span>
               <span className="text-slate-200 font-mono">{redisStatus?.endpoint || "Não informado"}</span>
             </div>
-            <div className="flex justify-between items-center py-2 border-b border-slate-800">
+            <div className="flex justify-between items-center py-2 border-b border-obsidian-800">
               <span className="text-slate-400">Índice do Banco</span>
               <span className="text-slate-200 font-mono">
                 DB {typeof redisStatus?.details?.db === "number" ? redisStatus.details.db : 0}
               </span>
             </div>
-            <div className="flex justify-between items-center py-2 border-b border-slate-800">
+            <div className="flex justify-between items-center py-2 border-b border-obsidian-800">
               <span className="text-slate-400">Topologia de Barramento</span>
               <span
                 className="text-slate-200 font-mono truncate max-w-[220px]"
@@ -260,8 +260,8 @@ export const InfraClusterSettingsTab: React.FC<Props> = ({
       </div>
 
       {/* Cluster Architecture & Real-Time Topology Details (Alinhado ao tamanho dos outros painéis) */}
-      <div className="bg-[#0f172a]/80 border border-slate-800 rounded-xl p-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="bg-obsidian-900/80 border border-obsidian-800 rounded-xl p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-obsidian-800 pb-4">
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-indigo-500/10 border border-indigo-500/20 rounded-lg text-indigo-400">
               <Layers className="w-5 h-5" />
@@ -277,7 +277,7 @@ export const InfraClusterSettingsTab: React.FC<Props> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-mono flex items-center gap-1.5 border border-slate-700">
+            <span className="text-xs px-2.5 py-1 rounded-full bg-obsidian-850 text-slate-300 font-mono flex items-center gap-1.5 border border-obsidian-700">
               <Activity className="w-3.5 h-3.5 text-cyan-400" />
               Alta Concorrência
             </span>
@@ -285,7 +285,7 @@ export const InfraClusterSettingsTab: React.FC<Props> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-4 bg-slate-900/60 border border-slate-800 rounded-lg space-y-2">
+          <div className="p-4 bg-obsidian-900/60 border border-obsidian-800 rounded-lg space-y-2">
             <div className="flex items-center gap-2 text-indigo-400 text-xs font-semibold">
               <Database className="w-4 h-4" />
               <span>Pool Assíncrono (SQLAlchemy)</span>
@@ -296,7 +296,7 @@ export const InfraClusterSettingsTab: React.FC<Props> = ({
             </p>
           </div>
 
-          <div className="p-4 bg-slate-900/60 border border-slate-800 rounded-lg space-y-2">
+          <div className="p-4 bg-obsidian-900/60 border border-obsidian-800 rounded-lg space-y-2">
             <div className="flex items-center gap-2 text-rose-400 text-xs font-semibold">
               <Cpu className="w-4 h-4" />
               <span>Event Streams (Pub/Sub)</span>
@@ -307,7 +307,7 @@ export const InfraClusterSettingsTab: React.FC<Props> = ({
             </p>
           </div>
 
-          <div className="p-4 bg-slate-900/60 border border-slate-800 rounded-lg space-y-2">
+          <div className="p-4 bg-obsidian-900/60 border border-obsidian-800 rounded-lg space-y-2">
             <div className="flex items-center gap-2 text-cyan-400 text-xs font-semibold">
               <Server className="w-4 h-4" />
               <span>Séries Temporais (Timescale)</span>
@@ -320,7 +320,7 @@ export const InfraClusterSettingsTab: React.FC<Props> = ({
         </div>
 
         {/* Security & Observability Note */}
-        <div className="p-3 bg-slate-900/70 border border-slate-800 rounded-lg flex items-center gap-2.5 text-xs text-slate-400">
+        <div className="p-3 bg-obsidian-900/70 border border-obsidian-800 rounded-lg flex items-center gap-2.5 text-xs text-slate-400">
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>
             Infraestrutura central isolada em rede de contêineres segura com diagnóstico in-process em tempo real e
