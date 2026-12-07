@@ -296,3 +296,31 @@ async def test_audit_service_multi_tenant_interleaved_chain(
     assert errs_all == []
     assert count_all == 5
     assert last_all == r5.hash
+
+
+@pytest.mark.asyncio
+async def test_audit_repository_acquires_advisory_lock_on_postgresql() -> None:
+    """Garante que pg_advisory_xact_lock é adquirido antes de ler o último hash no PostgreSQL."""
+    from unittest.mock import AsyncMock, MagicMock
+
+    mock_bind = MagicMock()
+    mock_bind.dialect.name = "postgresql"
+
+    mock_session = AsyncMock(spec=AsyncSession)
+    mock_session.get_bind.return_value = mock_bind
+    mock_session.scalar.return_value = None
+    mock_session.add = MagicMock()
+
+    repo = AuditRepository(mock_session)
+    record = await repo.add_record(
+        action="SLA_REPORT_DOWNLOADED",
+        resource_type="organization_sla_report_details",
+        resource_id="org-1",
+    )
+
+    assert record.previous_hash is None
+    assert mock_session.execute.await_count == 1
+    executed_stmt = mock_session.execute.await_args[0][0]
+    assert "pg_advisory_xact_lock" in str(executed_stmt)
+    mock_session.scalar.assert_awaited_once()
+    mock_session.flush.assert_awaited_once()
