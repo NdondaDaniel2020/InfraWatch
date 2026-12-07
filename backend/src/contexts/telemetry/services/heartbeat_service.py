@@ -10,7 +10,8 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.contexts.inventory.repositories.device_repository import DeviceRepository
+from src.contexts.inventory.services.device_command_service import DeviceCommandService
+from src.contexts.inventory.services.device_query_service import DeviceQueryService
 from src.contexts.telemetry.database.models import MetricModel
 from src.contexts.telemetry.schemas.heartbeat import (
     HeartbeatResponse,
@@ -28,10 +29,12 @@ class HeartbeatService:
     def __init__(
         self,
         session: AsyncSession,
-        device_repo: DeviceRepository | None = None,
+        device_query_service: DeviceQueryService | None = None,
+        device_command_service: DeviceCommandService | None = None,
     ) -> None:
         self._session = session
-        self._device_repo = device_repo or DeviceRepository(session)
+        self._device_query_service = device_query_service or DeviceQueryService(session)
+        self._device_command_service = device_command_service or DeviceCommandService(session)
 
     async def register_heartbeat(
         self,
@@ -39,7 +42,7 @@ class HeartbeatService:
         signal: HeartbeatSignalRequest | None = None,
     ) -> HeartbeatResponse:
         """Processa e persiste o sinal de batimento cardíaco para rotinas batch e cronjobs."""
-        device = await self._device_repo.find_by_id(device_id)
+        device = await self._device_query_service.get_device_entity(device_id)
         if device is None:
             raise DeviceNotFoundError(
                 f"Dispositivo com id '{device_id}' não encontrado para recepção de heartbeat."
@@ -62,10 +65,10 @@ class HeartbeatService:
         )
         self._session.add(metric)
 
-        # 2. Atualiza estado e timestamp do dispositivo no inventário via repositório
+        # 2. Atualiza estado e timestamp do dispositivo no inventário via serviço de comando
         device.status = metric_status
         device.updated_at = now
-        await self._device_repo.save(device)
+        await self._device_command_service.save_device(device)
 
         await self._session.commit()
 
