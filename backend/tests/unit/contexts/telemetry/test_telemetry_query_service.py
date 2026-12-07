@@ -24,31 +24,31 @@ def mock_session():
 
 
 @pytest.fixture
-def mock_device_repo():
-    repo = MagicMock()
-    repo.list_devices = AsyncMock(return_value=([], 0))
-    repo.find_by_id = AsyncMock(return_value=None)
-    return repo
+def mock_device_service():
+    svc = MagicMock()
+    svc.list_devices_paginated = AsyncMock(return_value=([], 0))
+    svc.get_device_entity = AsyncMock(return_value=None)
+    return svc
 
 
 @pytest.fixture
-def mock_topology_repo():
-    repo = MagicMock()
-    repo.get_clusters_by_device_ids = AsyncMock(return_value={})
-    return repo
+def mock_topology_service():
+    svc = MagicMock()
+    svc.get_clusters_by_device_ids = AsyncMock(return_value={})
+    return svc
 
 
 @pytest.fixture
-def service(mock_session, mock_device_repo, mock_topology_repo):
+def service(mock_session, mock_device_service, mock_topology_service):
     return TelemetryQueryService(
         session=mock_session,
-        device_repo=mock_device_repo,
-        topology_repo=mock_topology_repo,
+        device_service=mock_device_service,
+        topology_service=mock_topology_service,
     )
 
 
 @pytest.mark.asyncio
-async def test_list_monitored_devices_empty(service, mock_device_repo):
+async def test_list_monitored_devices_empty(service, mock_device_service):
     org_id = uuid4()
     user = AuthenticatedUser(
         id=str(uuid4()),
@@ -60,7 +60,7 @@ async def test_list_monitored_devices_empty(service, mock_device_repo):
     res = await service.list_monitored_devices(current_user=user)
     assert res.total == 0
     assert res.items == []
-    mock_device_repo.list_devices.assert_awaited_once_with(
+    mock_device_service.list_devices_paginated.assert_awaited_once_with(
         organization_id=org_id,
         status_filter=None,
         limit=50,
@@ -69,7 +69,9 @@ async def test_list_monitored_devices_empty(service, mock_device_repo):
 
 
 @pytest.mark.asyncio
-async def test_list_monitored_devices_with_items(service, mock_device_repo, mock_topology_repo):
+async def test_list_monitored_devices_with_items(
+    service, mock_device_service, mock_topology_service
+):
     org_id = uuid4()
     dev_id = uuid4()
     dev = Device(
@@ -83,8 +85,8 @@ async def test_list_monitored_devices_with_items(service, mock_device_repo, mock
         interval_seconds=30,
         thresholds={"datacenter": "DC-PRIMARY"},
     )
-    mock_device_repo.list_devices.return_value = ([dev], 1)
-    mock_topology_repo.get_clusters_by_device_ids.return_value = {dev_id: "DC-LUANDA"}
+    mock_device_service.list_devices_paginated.return_value = ([dev], 1)
+    mock_topology_service.get_clusters_by_device_ids.return_value = {dev_id: "DC-LUANDA"}
 
     user = AuthenticatedUser(
         id=str(uuid4()),
@@ -102,7 +104,7 @@ async def test_list_monitored_devices_with_items(service, mock_device_repo, mock
 
 
 @pytest.mark.asyncio
-async def test_get_monitored_device_detail_not_found(service, mock_device_repo):
+async def test_get_monitored_device_detail_not_found(service, mock_device_service):
     user = AuthenticatedUser(
         id=str(uuid4()),
         email="user@infrawatch.io",
@@ -114,7 +116,7 @@ async def test_get_monitored_device_detail_not_found(service, mock_device_repo):
 
 
 @pytest.mark.asyncio
-async def test_get_monitored_device_detail_success(service, mock_device_repo):
+async def test_get_monitored_device_detail_success(service, mock_device_service):
     org_id = uuid4()
     dev_id = uuid4()
     dev = Device(
@@ -128,7 +130,7 @@ async def test_get_monitored_device_detail_success(service, mock_device_repo):
         interval_seconds=60,
         thresholds={},
     )
-    mock_device_repo.find_by_id.return_value = dev
+    mock_device_service.get_device_entity.return_value = dev
 
     user = AuthenticatedUser(
         id=str(uuid4()),

@@ -71,10 +71,10 @@ async def test_get_latest_metrics_for_devices(mock_session, mock_telemetry_repo)
 @pytest.mark.asyncio
 async def test_get_device_timescale_buckets(mock_session, mock_telemetry_repo) -> None:
     """Valida consulta de séries temporais de métricas para gráficos."""
-    mock_device_repo = MagicMock()
+    mock_device_service = MagicMock()
     service = TelemetryQueryService(
         session=mock_session,
-        device_repo=mock_device_repo,
+        device_service=mock_device_service,
         telemetry_repo=mock_telemetry_repo,
     )
 
@@ -99,10 +99,10 @@ async def test_get_monitored_device_detail_and_list_devices(
     from src.contexts.iam.domain.authenticated_user import AuthenticatedUser
     from src.contexts.iam.domain.enums import UserRole
 
-    mock_device_repo = MagicMock()
+    mock_device_service = MagicMock()
     service = TelemetryQueryService(
         session=mock_session,
-        device_repo=mock_device_repo,
+        device_service=mock_device_service,
         telemetry_repo=mock_telemetry_repo,
     )
 
@@ -130,7 +130,7 @@ async def test_get_monitored_device_detail_and_list_devices(
     mock_dev.is_paused = False
     mock_dev.interval_seconds = 30
     mock_dev.thresholds = {}
-    mock_device_repo.find_by_id = AsyncMock(return_value=mock_dev)
+    mock_device_service.get_device_entity = AsyncMock(return_value=mock_dev)
 
     # 1. get_monitored_device_detail sucesso
     mock_metric = MagicMock(
@@ -147,7 +147,7 @@ async def test_get_monitored_device_detail_and_list_devices(
     assert detail.last_latency_ms == 14.2
 
     # 2. get_monitored_device_detail não encontrado ou org divergente
-    mock_device_repo.find_by_id = AsyncMock(return_value=None)
+    mock_device_service.get_device_entity = AsyncMock(return_value=None)
     with pytest.raises(TelemetryDeviceNotFoundError):
         await service.get_monitored_device_detail(dev_id, current_user=user)
 
@@ -157,15 +157,15 @@ async def test_get_monitored_device_detail_and_list_devices(
         role=UserRole.CLIENT_VIEWER.value,
         organization_id=str(uuid4()),
     )
-    mock_device_repo.find_by_id = AsyncMock(return_value=mock_dev)
+    mock_device_service.get_device_entity = AsyncMock(return_value=mock_dev)
     with pytest.raises(TelemetryDeviceNotFoundError):
         await service.get_monitored_device_detail(dev_id, current_user=other_user)
 
     # 3. list_monitored_devices
-    mock_device_repo.list_devices = AsyncMock(return_value=([mock_dev], 1))
+    mock_device_service.list_devices_paginated = AsyncMock(return_value=([mock_dev], 1))
     mock_telemetry_repo.get_latest_metrics_by_devices = AsyncMock(return_value=[mock_metric])
-    service._topology_repo = MagicMock()
-    service._topology_repo.get_clusters_by_device_ids = AsyncMock(return_value={})
+    service._topology_service = MagicMock()
+    service._topology_service.get_clusters_by_device_ids = AsyncMock(return_value={})
 
     list_res = await service.list_monitored_devices(current_user=user)
     assert list_res.total == 1
