@@ -16,6 +16,8 @@ from src.core.domain.entity import generate_uuid7
 from src.core.exceptions import AuditImmutabilityError
 from src.core.security.audit import compute_audit_hash
 
+_AUDIT_CHAIN_LOCK_KEY = 42081337
+
 
 class AuditRepository:
     """Gerencia a persistência atômica da cadeia de auditoria garantindo encadeamento de hashes."""
@@ -48,6 +50,11 @@ class AuditRepository:
         ip_address: str | None = None,
     ) -> AuditLogModel:
         """Cria e persiste um registro de auditoria criptograficamente encadeado ao anterior."""
+        # 0. Serializa escritas concorrentes no PostgreSQL para preservar a cadeia append-only
+        bind = self.session.get_bind()
+        if bind is not None and bind.dialect.name == "postgresql":
+            await self.session.execute(select(func.pg_advisory_xact_lock(_AUDIT_CHAIN_LOCK_KEY)))
+
         # 1. Busca o hash do registro mais recente da corrente
         last_hash_stmt = (
             select(AuditLogModel.hash)
