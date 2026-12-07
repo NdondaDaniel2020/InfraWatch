@@ -99,3 +99,11 @@ class OrganizationService:
         await self.session.commit()
         await self.session.refresh(org)
         return org
+
+    async def get_name_by_id(self, org_id: UUID) -> str | None:
+        """Retorna apenas o nome de uma organização pelo ID."""
+        return await self.org_repo.get_name_by_id(org_id)
+
+    async def get_names_by_ids(self, org_ids: list[UUID]) -> dict[UUID, str]:
+        """Retorna mapa {id: nome} para uma lista de organizações."""
+        return await self.org_repo.get_names_by_ids(org_ids)

@@ -7,6 +7,7 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.contexts.inventory.domain.aggregate import Device
 from src.contexts.inventory.repositories.device_repository import DeviceRepository
 from src.contexts.inventory.schemas.device_schemas import (
     DeviceDetail,
@@ -224,3 +225,15 @@ class DeviceQueryService:
                 avg_loss_pct=avg_loss,
             ),
         )
+
+    async def get_device_entity(self, device_id: UUID) -> Device | None:
+        """Retorna a entidade de domínio Device pelo identificador."""
+        return await self.repository.find_by_id(device_id)
+
+    async def get_names_by_ids(self, device_ids: list[UUID]) -> dict[UUID, str]:
+        """Retorna mapa {id: nome} para uma lista de dispositivos."""
+        return await self.repository.get_names_by_ids(device_ids)
+
+    async def list_devices_by_organization(self, organization_id: UUID) -> list[Device]:
+        """Lista entidades de domínio Device pertencentes a uma organização."""
+        return await self.repository.find_by_organization(organization_id)

@@ -172,6 +172,15 @@ class IncidentService:
             raise IncidentNotFoundError(incident_id)
         return incident
 
+    async def list_for_sla(
+        self,
+        device_ids: list[UUID],
+        start_period: datetime,
+        end_period: datetime,
+    ) -> list[Incident]:
+        """Recupera incidentes que intersectam o intervalo temporal para apuração de SLA."""
+        return await self._repo.list_for_sla(device_ids, start_period, end_period)
+
     async def list_incidents(
         self,
         organization_id: UUID | None = None,
