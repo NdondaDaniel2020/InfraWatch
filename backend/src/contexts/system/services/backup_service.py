@@ -537,7 +537,7 @@ class BackupService:
                         # Fallback fiel para backups legados sem manifesto .meta.json:
                         # Inspeciona se o Google Drive e R2 estão realmente configurados e autorizados
                         gdrive_st = self.get_gdrive_status()
-                        gdrive_val = "SUCCESS" if gdrive_st.authorized else "FAILED"
+                        gdrive_val = "SUCCESS" if gdrive_st.authorized else "SKIPPED"
 
                         rclone_txt = self._get_rclone_config_content()
                         r2_val = (

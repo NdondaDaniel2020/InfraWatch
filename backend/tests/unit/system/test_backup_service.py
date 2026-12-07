@@ -280,9 +280,18 @@ async def test_get_backup_history_merges_local_and_remote_gdrive_independently(
         },
     }
 
+    from src.contexts.system.schemas.backup import GDriveStatusResponse
+
     service = BackupService()
     with (
         patch.object(service.settings, "BACKUP_LOCAL_PATH", str(backup_dir)),
+        patch.object(
+            service,
+            "get_gdrive_status",
+            return_value=GDriveStatusResponse(
+                configured=True, authorized=True, email="test@infrawatch.ao", message="OK"
+            ),
+        ),
         patch.object(service, "_list_gdrive_backup_files", AsyncMock(return_value=remote_mock)),
     ):
         history = await service.get_backup_history()
