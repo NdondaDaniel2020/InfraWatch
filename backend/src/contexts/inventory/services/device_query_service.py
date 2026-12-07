@@ -230,6 +230,10 @@ class DeviceQueryService:
         """Retorna a entidade de domínio Device pelo identificador."""
         return await self.repository.find_by_id(device_id)
 
+    async def get_devices_by_ids(self, device_ids: list[UUID]) -> list[Device]:
+        """Retorna entidades de domínio Device para uma lista de identificadores."""
+        return await self.repository.find_by_ids(device_ids)
+
     async def get_names_by_ids(self, device_ids: list[UUID]) -> dict[UUID, str]:
         """Retorna mapa {id: nome} para uma lista de dispositivos."""
         return await self.repository.get_names_by_ids(device_ids)

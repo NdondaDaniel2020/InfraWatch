@@ -12,7 +12,8 @@ from uuid import UUID, uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.contexts.inventory.repositories.device_repository import DeviceRepository
+from src.contexts.inventory.services.device_command_service import DeviceCommandService
+from src.contexts.inventory.services.device_query_service import DeviceQueryService
 from src.contexts.network_topology.database.repository import TopologyRepository
 from src.contexts.network_topology.domain.models import (
     EdgeAlreadyExistsError,
@@ -40,7 +41,8 @@ class TopologyService:
         uow_or_session: AbstractUnitOfWork | AsyncSession,
         event_bus: EventBus | None = None,
         repository: TopologyRepository | None = None,
-        device_repo: DeviceRepository | None = None,
+        device_query_service: DeviceQueryService | None = None,
+        device_command_service: DeviceCommandService | None = None,
         telemetry_service: TelemetryQueryService | None = None,
     ) -> None:
         if isinstance(uow_or_session, AbstractUnitOfWork):
@@ -51,7 +53,8 @@ class TopologyService:
             self._session = uow_or_session
 
         self._repo = repository or TopologyRepository(self._session)
-        self._device_repo = device_repo or DeviceRepository(self._session)
+        self._device_query_service = device_query_service or DeviceQueryService(self._session)
+        self._device_command_service = device_command_service or DeviceCommandService(self._session)
         self._telemetry_service = telemetry_service or TelemetryQueryService(self._session)
         self._event_bus = event_bus or ResilientEventBus()
 
@@ -85,7 +88,7 @@ class TopologyService:
         device_enrichments: dict[UUID, dict[str, Any]] = {}
 
         if device_ids:
-            devices = await self._device_repo.find_by_ids(device_ids)
+            devices = await self._device_query_service.get_devices_by_ids(device_ids)
             for dev in devices:
                 th = dev.thresholds if isinstance(dev.thresholds, dict) else {}
                 device_enrichments[dev.id] = {
@@ -119,13 +122,13 @@ class TopologyService:
             raise NodeNotFoundError(node_id)
 
         if node.device_id is not None:
-            device = await self._device_repo.find_by_id(node.device_id)
+            device = await self._device_query_service.get_device_entity(node.device_id)
             if device and device.organization_id == organization_id:
                 if hasattr(device, "isolate") and callable(device.isolate):
                     device.isolate()
                 device.status = "MAINTENANCE"
                 device.is_paused = True
-                await self._device_repo.save(device)
+                await self._device_command_service.save_device(device)
 
         await self._commit()
         return f"Nó {node.label} isolado da rota de trânsito OSPF/BGP com sucesso."
@@ -148,7 +151,7 @@ class TopologyService:
         """Cria e persiste um novo nó topológico."""
         # Se device_id foi especificado mas ip_address não, tenta herdar o ip do dispositivo
         if device_id is not None and not ip_address:
-            dev = await self._device_repo.find_by_id(device_id)
+            dev = await self._device_query_service.get_device_entity(device_id)
             if dev and dev.organization_id == organization_id:
                 ip_address = dev.ip_address
                 if not label:
@@ -292,7 +295,7 @@ class TopologyService:
 
     async def get_available_devices(self, organization_id: UUID) -> list[dict[str, Any]]:
         """Lista dispositivos do inventário da organização marcando se já estão na topologia."""
-        devices = await self._device_repo.find_by_organization(organization_id)
+        devices = await self._device_query_service.list_devices_by_organization(organization_id)
         graph = await self._repo.get_graph(organization_id)
         node_device_ids = {n.device_id for n in graph.nodes if n.device_id is not None}
 
