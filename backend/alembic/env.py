@@ -58,19 +58,27 @@ target_metadata = Base.metadata
 
 
 def get_url() -> str:
-    """Obtém a URL do banco de dados.
+    """Obtém a URL do banco de dados garantindo conexão DDL direta ao PostgreSQL.
 
     Prioridade:
     1. sqlalchemy.url do alembic.ini (configurado via testes)
-    2. DATABASE_URL das settings da aplicação
+    2. ALEMBIC_DATABASE_URL (conexão direta na porta 5432, ignorando PgBouncer)
+    3. DATABASE_URL das settings (normalizando pgbouncer:6432 -> postgres:5432 se necessário)
     """
+    import os
+
     # Permite sobrescrever via alembic config (útil para testes com SQLite)
     alembic_url = config.get_main_option("sqlalchemy.url")
     if alembic_url and alembic_url != "driver://user:pass@localhost/dbname":
         return alembic_url
 
+    direct_url = os.environ.get("ALEMBIC_DATABASE_URL")
+    if direct_url:
+        return build_async_database_url(direct_url)
+
     settings = get_settings()
-    return build_async_database_url(settings.DATABASE_URL)
+    url = build_async_database_url(settings.DATABASE_URL)
+    return url.replace("@pgbouncer:6432/", "@postgres:5432/")
 
 
 def run_migrations_offline() -> None:
