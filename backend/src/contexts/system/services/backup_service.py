@@ -12,6 +12,7 @@ import time
 from collections.abc import AsyncGenerator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlencode
 from uuid import uuid4
 
@@ -385,6 +386,94 @@ class BackupService:
             message="Google Drive conectado com sucesso!",
         )
 
+    async def _get_gdrive_access_token(self, client: httpx.AsyncClient) -> str | None:
+        """Extrai e renova o access_token OAuth2 do Google Drive a partir do rclone.conf."""
+        conf_content = self._get_rclone_config_content()
+        refresh_token: str | None = None
+        access_token: str | None = None
+        for line in conf_content.splitlines():
+            stripped = line.strip()
+            if stripped.startswith("token =") or stripped.startswith("token="):
+                try:
+                    token_str = stripped.split("=", 1)[1].strip()
+                    token_data = json.loads(token_str)
+                    refresh_token = token_data.get("refresh_token")
+                    access_token = token_data.get("access_token")
+                except Exception:  # noqa: BLE001
+                    pass
+
+        if refresh_token:
+            client_id, client_secret = self._get_google_credentials()
+            try:
+                token_res = await client.post(
+                    "https://oauth2.googleapis.com/token",
+                    data={
+                        "client_id": client_id,
+                        "client_secret": client_secret,
+                        "refresh_token": refresh_token,
+                        "grant_type": "refresh_token",
+                    },
+                )
+                if token_res.status_code == 200:
+                    access_token = token_res.json().get("access_token") or access_token
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("Falha ao renovar access_token do Google Drive: %s", exc)
+
+        return access_token
+
+    async def _list_gdrive_backup_files(self) -> dict[str, dict[str, Any]] | None:
+        """Lista ficheiros de backup presentes no Google Drive para verificação independente."""
+        gdrive_st = self.get_gdrive_status()
+        if not gdrive_st.authorized:
+            return None
+
+        client = self._http_client or httpx.AsyncClient(timeout=6.0)
+        should_close = self._http_client is None
+        try:
+            access_token = await self._get_gdrive_access_token(client)
+            if not access_token:
+                return None
+
+            resp = await client.get(
+                "https://www.googleapis.com/drive/v3/files",
+                params={
+                    "q": (
+                        "name contains 'infrawatch_backup_' and trashed = false "
+                        "and mimeType != 'application/vnd.google-apps.folder'"
+                    ),
+                    "fields": "files(id,name,size,createdTime,modifiedTime)",
+                    "pageSize": 100,
+                },
+                headers={"Authorization": f"Bearer {access_token}"},
+            )
+            if resp.status_code != 200:
+                return None
+
+            remote_files: dict[str, dict[str, Any]] = {}
+            for entry in resp.json().get("files", []):
+                name = str(entry.get("name", ""))
+                if not name.endswith(".tar.gz"):
+                    continue
+                size_raw = entry.get("size")
+                size_bytes = int(size_raw) if size_raw is not None else 0
+                created_at = str(
+                    entry.get("modifiedTime")
+                    or entry.get("createdTime")
+                    or datetime.now(tz=UTC).isoformat()
+                )
+                remote_files[name] = {
+                    "id": entry.get("id"),
+                    "size_bytes": size_bytes,
+                    "created_at": created_at,
+                }
+            return remote_files
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("Não foi possível consultar ficheiros remotos no Google Drive: %s", exc)
+            return None
+        finally:
+            if should_close:
+                await client.aclose()
+
     async def get_backup_history(self) -> BackupHistoryResponse:
         """Varre o diretório de backups local para retornar histórico e checksums SHA-256."""
         backup_path_str = getattr(
@@ -448,7 +537,7 @@ class BackupService:
                         # Fallback fiel para backups legados sem manifesto .meta.json:
                         # Inspeciona se o Google Drive e R2 estão realmente configurados e autorizados
                         gdrive_st = self.get_gdrive_status()
-                        gdrive_val = "SUCCESS" if gdrive_st.authorized else "FAILED"
+                        gdrive_val = "SUCCESS" if gdrive_st.authorized else "SKIPPED"
 
                         rclone_txt = self._get_rclone_config_content()
                         r2_val = (
@@ -478,7 +567,40 @@ class BackupService:
                 except OSError as ex:
                     logger.warning("Erro ao ler metadados de backup %s: %s", tar_path, ex)
 
-        # Ordenar do mais recente para o mais antigo
+        # Ordenar do mais recente para o mais antigo e cruzar com existência real no Google Drive
+        local_by_name = {item.filename: item for item in items}
+        gdrive_files = await self._list_gdrive_backup_files()
+
+        if gdrive_files is not None:
+            for item in items:
+                if item.filename in gdrive_files:
+                    item.targets.gdrive = "SUCCESS"
+                elif item.targets.gdrive != "FAILED":
+                    item.targets.gdrive = "SKIPPED"
+
+            for filename, meta in gdrive_files.items():
+                if filename in local_by_name:
+                    continue
+                is_cron = "_020000" in filename or "0200" in filename
+                size_bytes = int(meta.get("size_bytes", 0))
+                items.append(
+                    BackupHistoryItem(
+                        filename=filename,
+                        size_bytes=size_bytes,
+                        size_human=_format_size(size_bytes),
+                        created_at=str(meta["created_at"]),
+                        sha256=None,
+                        storage_path=f"gdrive://{filename}",
+                        targets=BackupTargets(
+                            local="SKIPPED",
+                            gdrive="SUCCESS",
+                            r2="SKIPPED",
+                        ),
+                        trigger="scheduled" if is_cron else "manual",
+                        notes="Disponível no Google Drive (ausente no armazenamento local)",
+                    )
+                )
+
         items.sort(key=lambda x: x.created_at, reverse=True)
 
         return BackupHistoryResponse(
