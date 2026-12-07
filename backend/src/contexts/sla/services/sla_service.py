@@ -12,11 +12,11 @@ from uuid import UUID, uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.contexts.alerting.database.repository import IncidentRepository
 from src.contexts.alerting.domain.incident import Incident
-from src.contexts.iam.repositories.organization_repository import OrganizationRepository
+from src.contexts.alerting.services.incident_service import IncidentService
+from src.contexts.iam.services.organization_service import OrganizationService
 from src.contexts.inventory.domain.aggregate import Device
-from src.contexts.inventory.repositories.device_repository import DeviceRepository
+from src.contexts.inventory.services.device_query_service import DeviceQueryService
 from src.contexts.sla.database.repository import MaintenanceWindowRepository
 from src.contexts.sla.domain.calculator import calculate_sla
 from src.contexts.sla.domain.models import DowntimePeriod, MaintenanceWindow
@@ -64,9 +64,9 @@ class SlaService:
         uow_or_session: AbstractUnitOfWork | AsyncSession,
         glpi_client: GlpiClient | None = None,
         repository: MaintenanceWindowRepository | None = None,
-        org_repo: OrganizationRepository | None = None,
-        device_repo: DeviceRepository | None = None,
-        incident_repo: IncidentRepository | None = None,
+        org_service: OrganizationService | None = None,
+        device_service: DeviceQueryService | None = None,
+        incident_service: IncidentService | None = None,
     ) -> None:
         if isinstance(uow_or_session, AbstractUnitOfWork):
             self._uow: AbstractUnitOfWork | None = uow_or_session
@@ -76,9 +76,9 @@ class SlaService:
             self._session = uow_or_session
 
         self._repo = repository or MaintenanceWindowRepository(self._session)
-        self._org_repo = org_repo or OrganizationRepository(self._session)
-        self._device_repo = device_repo or DeviceRepository(self._session)
-        self._incident_repo = incident_repo or IncidentRepository(self._session)
+        self._org_service = org_service or OrganizationService(self._session)
+        self._device_service = device_service or DeviceQueryService(self._session)
+        self._incident_service = incident_service or IncidentService(self._session)
         self._glpi_client = glpi_client
 
     async def _commit(self) -> None:
@@ -104,7 +104,7 @@ class SlaService:
             raise ValueError("O horário final do período deve ser posterior ao horário inicial.")
 
         # 1. Recupera ocorrências de indisponibilidade (incidentes) que intersectam o intervalo
-        incidents = await self._incident_repo.list_for_sla(
+        incidents = await self._incident_service.list_for_sla(
             device_ids=[device_id],
             start_period=start_utc,
             end_period=end_utc,
@@ -147,7 +147,7 @@ class SlaService:
         """Cadastra uma nova janela de manutenção programada."""
         org_id = req.organization_id
         if req.device_id and not org_id:
-            device = await self._device_repo.find_by_id(req.device_id)
+            device = await self._device_service.get_device_entity(req.device_id)
             if device:
                 org_id = device.organization_id
 
@@ -249,11 +249,11 @@ class SlaService:
 
         devices_map: dict[UUID, str] = {}
         if device_ids:
-            devices_map = await self._device_repo.get_names_by_ids(list(device_ids))
+            devices_map = await self._device_service.get_names_by_ids(list(device_ids))
 
         orgs_map: dict[UUID, str] = {}
         if org_ids:
-            orgs_map = await self._org_repo.get_names_by_ids(list(org_ids))
+            orgs_map = await self._org_service.get_names_by_ids(list(org_ids))
 
         items: list[MaintenanceWindowResponse] = []
         for w in windows:
@@ -320,7 +320,7 @@ class SlaService:
         sla_target: float = 99.50,
     ) -> tuple[Device, SlaReportResponse]:
         """Recupera o dispositivo e calcula seu relatório analítico de SLA."""
-        device = await self._device_repo.find_by_id(device_id)
+        device = await self._device_service.get_device_entity(device_id)
         if device is None:
             raise ValueError(f"Dispositivo com id '{device_id}' não encontrado.")
 
@@ -340,7 +340,7 @@ class SlaService:
         default_target: float = 99.50,
     ) -> list[tuple[Device, SlaReportResponse]]:
         """Calcula o relatório analítico de SLA para todos os dispositivos de uma organização."""
-        devices = await self._device_repo.find_by_organization(organization_id)
+        devices = await self._device_service.list_devices_by_organization(organization_id)
 
         results: list[tuple[Device, SlaReportResponse]] = []
         for dev in devices:
@@ -360,7 +360,7 @@ class SlaService:
         organization_id: UUID,
     ) -> OrganizationSlaSummaryResponse:
         """Calcula o resumo consolidado de SLA da organização para o portal do cliente."""
-        org_name = await self._org_repo.get_name_by_id(organization_id) or "Organização"
+        org_name = await self._org_service.get_name_by_id(organization_id) or "Organização"
 
         now = datetime.now(UTC)
         start_of_month = datetime(now.year, now.month, 1, tzinfo=UTC)
@@ -439,7 +439,7 @@ class SlaService:
         months_count: int = 6,
     ) -> OrganizationSlaHistoryResponse:
         """Gera o histórico mensal de conformidade de SLA da organização."""
-        org_name = await self._org_repo.get_name_by_id(organization_id) or "Organização"
+        org_name = await self._org_service.get_name_by_id(organization_id) or "Organização"
 
         now = datetime.now(UTC)
         meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
@@ -523,7 +523,7 @@ class SlaService:
         target: float = 99.50,
     ) -> OrganizationSlaReportDetailsResponse:
         """Compila o relatório executivo completo de SLA com dados de todos os ativos."""
-        org_name = await self._org_repo.get_name_by_id(organization_id) or "Organização"
+        org_name = await self._org_service.get_name_by_id(organization_id) or "Organização"
 
         now = datetime.now(UTC)
         start_p = start_period or datetime(now.year, now.month, 1, tzinfo=UTC)
@@ -620,7 +620,7 @@ class SlaService:
         # 1. Validação de isolamento multitenant no dispositivo afetado (anti-IDOR)
         device_info = "Geral / Infraestrutura Contratada"
         if payload.device_id is not None:
-            device = await self._device_repo.find_by_id(payload.device_id)
+            device = await self._device_service.get_device_entity(payload.device_id)
             if device is None or device.organization_id != organization_id:
                 raise ValueError(
                     "Dispositivo informado não encontrado ou não pertence à sua organização."
@@ -628,7 +628,7 @@ class SlaService:
             device_info = f"{device.name} ({device.ip_address} • {device.protocol})"
 
         # 2. Obter nome da organização para identificação no chamado
-        org_name = await self._org_repo.get_name_by_id(organization_id) or str(organization_id)
+        org_name = await self._org_service.get_name_by_id(organization_id) or str(organization_id)
 
         # 3. Sanitização contra Stored XSS do título
         safe_title = html.escape(payload.title.strip())
@@ -735,10 +735,10 @@ class SlaService:
             raise ValueError(f"Mês inválido: {calc_month}. Deve estar entre 1 e 12.")
 
         # 1. Recupera Organização
-        org_name = await self._org_repo.get_name_by_id(organization_id) or "Organização"
+        org_name = await self._org_service.get_name_by_id(organization_id) or "Organização"
 
         # 2. Recupera Dispositivos da Organização
-        devices = await self._device_repo.find_by_organization(organization_id)
+        devices = await self._device_service.list_devices_by_organization(organization_id)
         device_ids = [d.id for d in devices]
 
         # 3. Calcula total de dias e limites do mês avaliado
@@ -752,7 +752,7 @@ class SlaService:
         # 4. Busca em lote todos os incidentes relevantes do mês para os dispositivos
         all_incidents: list[Incident] = []
         if device_ids:
-            all_incidents = await self._incident_repo.list_for_sla(
+            all_incidents = await self._incident_service.list_for_sla(
                 device_ids=device_ids,
                 start_period=month_start,
                 end_period=month_end,
