@@ -237,3 +237,18 @@ class DeviceQueryService:
     async def list_devices_by_organization(self, organization_id: UUID) -> list[Device]:
         """Lista entidades de domínio Device pertencentes a uma organização."""
         return await self.repository.find_by_organization(organization_id)
+
+    async def list_devices_paginated(
+        self,
+        organization_id: UUID | None = None,
+        status_filter: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> tuple[list[Device], int]:
+        """Consulta paginada de entidades Device para consumo entre contextos."""
+        return await self.repository.list_devices(
+            organization_id=organization_id,
+            status_filter=status_filter,
+            limit=limit,
+            offset=offset,
+        )

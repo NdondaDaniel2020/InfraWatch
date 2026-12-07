@@ -494,3 +494,7 @@ class DeviceCommandService:
                 "status": "UNKNOWN",
                 "message": f"Diagnóstico Zabbix indisponível: {exc!s}",
             }
+
+    async def save_device(self, device: Device) -> None:
+        """Persiste atualizações de estado da entidade Device na sessão ativa."""
+        await self.repository.save(device)

@@ -353,3 +353,7 @@ class TopologyService:
 
         sse_channel = f"probe:{probe_id}"
         return probe_id, node.ip_address, sse_channel
+
+    async def get_clusters_by_device_ids(self, device_ids: list[UUID]) -> dict[UUID, str]:
+        """Retorna mapeamento {device_id: cluster} para enriquecimento de outros contextos."""
+        return await self._repo.get_clusters_by_device_ids(device_ids)
