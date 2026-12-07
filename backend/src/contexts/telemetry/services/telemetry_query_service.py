@@ -3,14 +3,12 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.contexts.iam.domain.authenticated_user import AuthenticatedUser
-from src.contexts.inventory.repositories.device_repository import DeviceRepository
-from src.contexts.network_topology.database.repository import TopologyRepository
 from src.contexts.telemetry.database.models import MetricModel
 from src.contexts.telemetry.database.repository import TelemetryRepository
 from src.contexts.telemetry.schemas.telemetry import (
@@ -19,6 +17,10 @@ from src.contexts.telemetry.schemas.telemetry import (
     MonitoredDevicesResponse,
     TelemetryMetricPoint,
 )
+
+if TYPE_CHECKING:
+    from src.contexts.inventory.services.device_query_service import DeviceQueryService
+    from src.contexts.network_topology.services.topology_service import TopologyService
 
 
 class TelemetryDeviceNotFoundError(Exception):
@@ -31,14 +33,28 @@ class TelemetryQueryService:
     def __init__(
         self,
         session: AsyncSession,
-        device_repo: DeviceRepository | None = None,
-        topology_repo: TopologyRepository | None = None,
+        device_service: DeviceQueryService | None = None,
+        topology_service: TopologyService | None = None,
         telemetry_repo: TelemetryRepository | None = None,
     ) -> None:
         self._session = session
-        self._device_repo = device_repo or DeviceRepository(session)
-        self._topology_repo = topology_repo or TopologyRepository(session)
+        self._device_service = device_service
+        self._topology_service = topology_service
         self._telemetry_repo = telemetry_repo or TelemetryRepository(session)
+
+    def _get_device_service(self) -> DeviceQueryService:
+        if self._device_service is None:
+            from src.contexts.inventory.services.device_query_service import DeviceQueryService
+
+            self._device_service = DeviceQueryService(self._session, telemetry_service=self)
+        return self._device_service
+
+    def _get_topology_service(self) -> TopologyService:
+        if self._topology_service is None:
+            from src.contexts.network_topology.services.topology_service import TopologyService
+
+            self._topology_service = TopologyService(self._session, telemetry_service=self)
+        return self._topology_service
 
     async def get_latest_metrics_for_devices(
         self, device_ids: list[UUID]
@@ -84,7 +100,7 @@ class TelemetryQueryService:
         else:
             org_filter = organization_id
 
-        devices, total_count = await self._device_repo.list_devices(
+        devices, total_count = await self._get_device_service().list_devices_paginated(
             organization_id=org_filter,
             status_filter=status_filter,
             limit=limit,
@@ -105,11 +121,12 @@ class TelemetryQueryService:
 
         # Mapeamento de cluster da topologia para identificação de Região / DC
         cluster_by_dev: dict[UUID, str] = {}
-        if self._topology_repo is not None:
-            try:
-                cluster_by_dev = await self._topology_repo.get_clusters_by_device_ids(device_ids)
-            except (RuntimeError, ValueError, AttributeError, KeyError):
-                cluster_by_dev = {}
+        try:
+            cluster_by_dev = await self._get_topology_service().get_clusters_by_device_ids(
+                device_ids
+            )
+        except (RuntimeError, ValueError, AttributeError, KeyError):
+            cluster_by_dev = {}
 
         for m in metrics_result:
             timestamps_by_dev[m.device_id] = m.timestamp
@@ -172,7 +189,7 @@ class TelemetryQueryService:
         metric_limit: int = 50,
     ) -> MonitoredDeviceDetail:
         """Consulta os detalhes cadastrais e série histórica recente de métricas por ativo."""
-        device = await self._device_repo.find_by_id(device_id)
+        device = await self._get_device_service().get_device_entity(device_id)
 
         if not device:
             raise TelemetryDeviceNotFoundError("Dispositivo não encontrado")
