@@ -102,7 +102,7 @@ export const BackupHistoryTable: React.FC<BackupHistoryTableProps> = ({
         return (
           <span
             data-testid="dest-status-skipped"
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-[#0c1830] border border-[#172747] text-slate-500"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-obsidian-850 border border-[#172747] text-slate-500"
           >
             <MinusCircle className="w-3 h-3 text-slate-500" />
             <span>Não Configurado</span>
@@ -134,12 +134,12 @@ export const BackupHistoryTable: React.FC<BackupHistoryTableProps> = ({
   return (
     <section
       data-testid="backup-history-table"
-      className="bg-[#091122] border border-[#14233f] rounded-xl overflow-hidden"
+      className="bg-obsidian-900 border border-obsidian-800 rounded-xl overflow-hidden"
       data-purpose="snapshots-ledger"
       aria-label="Livro-Razão de Snapshots & Auditoria Forense"
     >
       {/* Table Header Bar */}
-      <div className="p-3.5 lg:px-5 lg:py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#14233f]">
+      <div className="p-3.5 lg:px-5 lg:py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-obsidian-800">
         {/* Title and verified count */}
         <div className="flex items-center gap-2.5">
           <svg
@@ -158,7 +158,7 @@ export const BackupHistoryTable: React.FC<BackupHistoryTableProps> = ({
           <h2 className="text-sm font-semibold text-white tracking-wide">
             Livro-Razão de Snapshots &amp; Auditoria Forense
           </h2>
-          <span className="text-[10px] font-mono uppercase bg-[#0c1830] text-slate-400 border border-[#172747] px-2 py-0.5 rounded font-medium">
+          <span className="text-[10px] font-mono uppercase bg-obsidian-850 text-slate-400 border border-[#172747] px-2 py-0.5 rounded font-medium">
             {isLoading ? "CARREGANDO SNAPSHOTS..." : `${filteredItems.length} REGISTROS VERIFICADOS`}
           </span>
         </div>
@@ -180,7 +180,7 @@ export const BackupHistoryTable: React.FC<BackupHistoryTableProps> = ({
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              className="bg-[#050913] border border-[#172747] text-xs font-mono rounded-lg pl-8 pr-3 py-1.5 text-slate-300 placeholder-slate-500 focus:outline-none focus:border-emerald-500/60 w-52 sm:w-64 transition"
+              className="bg-obsidian-950 border border-[#172747] text-xs font-mono rounded-lg pl-8 pr-3 py-1.5 text-slate-300 placeholder-slate-500 focus:outline-none focus:border-emerald-500/60 w-52 sm:w-64 transition"
             />
           </div>
 
@@ -193,7 +193,7 @@ export const BackupHistoryTable: React.FC<BackupHistoryTableProps> = ({
                 setTypeFilter(e.target.value as "all" | "scheduled" | "manual");
                 setCurrentPage(1);
               }}
-              className="bg-[#050913] border border-[#172747] text-xs font-mono rounded-lg pl-3 pr-8 py-1.5 text-slate-300 appearance-none focus:outline-none focus:border-emerald-500/60 cursor-pointer"
+              className="bg-obsidian-950 border border-[#172747] text-xs font-mono rounded-lg pl-3 pr-8 py-1.5 text-slate-300 appearance-none focus:outline-none focus:border-emerald-500/60 cursor-pointer"
             >
               <option value="all">Todos os Tipos</option>
               <option value="scheduled">Automático (CRON)</option>
@@ -211,7 +211,7 @@ export const BackupHistoryTable: React.FC<BackupHistoryTableProps> = ({
               disabled={isLoading}
               title="Atualizar Livro-Razão"
               aria-label="Atualizar histórico"
-              className="p-1.5 rounded-lg bg-[#050913] border border-[#172747] text-slate-400 hover:text-white transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg bg-obsidian-950 border border-[#172747] text-slate-400 hover:text-white transition-colors cursor-pointer"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-emerald-400" : ""}`}
@@ -225,7 +225,7 @@ export const BackupHistoryTable: React.FC<BackupHistoryTableProps> = ({
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs font-mono border-collapse tabular-nums">
           <thead>
-            <tr className="text-[11px] text-slate-400 bg-[#070d1c] border-b border-[#14233f] uppercase tracking-wider">
+            <tr className="text-[11px] text-slate-400 bg-obsidian-950 border-b border-obsidian-800 uppercase tracking-wider">
               <th className="py-3 px-4 font-semibold" scope="col">
                 DATA / HORA (UTC)
               </th>
@@ -352,7 +352,7 @@ export const BackupHistoryTable: React.FC<BackupHistoryTableProps> = ({
                     {/* 5. CHECKSUM SHA-256 */}
                     <td className="py-3 px-3 whitespace-nowrap">
                       {item.sha256 ? (
-                        <div className="inline-flex items-center gap-1.5 bg-[#050913] border border-[#17253f] px-2 py-0.5 rounded text-cyan-400">
+                        <div className="inline-flex items-center gap-1.5 bg-obsidian-950 border border-[#17253f] px-2 py-0.5 rounded text-cyan-400">
                           <span>{shortHash}</span>
                           <button
                             type="button"
@@ -396,7 +396,7 @@ export const BackupHistoryTable: React.FC<BackupHistoryTableProps> = ({
       </div>
 
       {/* Table Footer / Pagination (5 itens por página) */}
-      <div className="p-3.5 lg:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#14233f] text-xs font-mono">
+      <div className="p-3.5 lg:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-obsidian-800 text-xs font-mono">
         <div className="flex items-center gap-2 text-slate-400">
           <svg
             className="w-3.5 h-3.5 text-emerald-400"
