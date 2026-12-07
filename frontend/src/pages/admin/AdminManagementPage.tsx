@@ -208,9 +208,9 @@ export const AdminManagementPage: React.FC = () => {
   }, [usersData]);
 
   return (
-    <main
+    <div
       data-testid="admin-management-page"
-      role="main"
+      
       className="p-4 md:p-6 flex flex-col gap-6 w-full text-slate-100 bg-obsidian-950 min-h-screen"
     >
       {/* 1. Header Administrativo */}
@@ -952,6 +952,6 @@ export const AdminManagementPage: React.FC = () => {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 };

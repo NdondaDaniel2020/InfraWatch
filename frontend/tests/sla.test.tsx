@@ -504,7 +504,7 @@ describe("Gestão de Janelas de Manutenção & SLA (Issue #218)", () => {
       renderWithProviders(<MaintenanceWindowsPage />);
 
       await waitFor(() => {
-        expect(screen.getByRole("main")).toBeInTheDocument();
+        expect(screen.getByTestId("maintenance-windows-page")).toBeInTheDocument();
       });
     });
   });

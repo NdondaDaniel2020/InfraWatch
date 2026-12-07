@@ -159,9 +159,9 @@ export const ClientPortalPage: React.FC = () => {
   };
 
   return (
-    <main
+    <div
       data-testid="client-portal-page"
-      role="main"
+      
       className="flex flex-col gap-6 w-full p-6 md:p-8 min-h-screen bg-obsidian-950 text-slate-100"
     >
       {/* Toast Notification para feedback operacional e testes */}
@@ -332,6 +332,6 @@ export const ClientPortalPage: React.FC = () => {
           showToast(`Chamado ${ticket.protocol} criado com sucesso no GLPI!`);
         }}
       />
-    </main>
+    </div>
   );
 };
