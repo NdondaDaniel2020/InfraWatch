@@ -18,7 +18,9 @@ import asyncio
 import json
 import logging
 import time
+from collections.abc import Callable
 from typing import Any
+from uuid import UUID
 
 from src.core.messaging.exceptions import is_poison_error
 from src.core.messaging.idempotency import IdempotencyGuard, get_idempotency_guard
@@ -64,6 +66,7 @@ class GlpiTicketConsumer:
         poll_timeout_ms: int = 3000,
         idempotency_guard: IdempotencyGuard | None = None,
         max_retries: int = 5,
+        session_factory: Callable[..., Any] | None = None,
     ) -> None:
         self._event_bus = event_bus
         self._glpi_base_url = glpi_base_url
@@ -74,6 +77,7 @@ class GlpiTicketConsumer:
         self.poll_timeout_ms = poll_timeout_ms
         self._idempotency_guard = idempotency_guard or get_idempotency_guard()
         self.max_retries = max_retries
+        self._session_factory = session_factory
 
     def update_credentials(self, base_url: str, app_token: str, user_token: str) -> None:
         """Atualiza dinamicamente as credenciais da API REST do GLPI."""
@@ -108,6 +112,56 @@ class GlpiTicketConsumer:
             urgency=GlpiUrgency.VERY_HIGH if severity == "DOWN" else GlpiUrgency.HIGH,
             impact=GlpiImpact.HIGH,
         )
+
+    async def _persist_glpi_ticket_id(self, payload: dict[str, Any], ticket_id: int) -> None:
+        """Persiste o glpi_ticket_id gerado no incidente correspondente do PostgreSQL."""
+        incident_id_raw = payload.get("incident_id")
+        device_id_raw = payload.get("device_id")
+        if not incident_id_raw and not device_id_raw:
+            return
+
+        from src.contexts.alerting.database.repository import IncidentRepository
+        from src.core.database.session import get_session_factory
+
+        try:
+            factory = self._session_factory or get_session_factory()
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("Session factory indisponível para vincular ticket #%d: %s", ticket_id, exc)
+            return
+
+        try:
+            async with factory() as session:
+                repo = IncidentRepository(session)
+                incident = None
+
+                if incident_id_raw:
+                    try:
+                        incident = await repo.get_by_id(UUID(str(incident_id_raw)))
+                    except (ValueError, TypeError):
+                        incident = None
+
+                if incident is None and device_id_raw:
+                    try:
+                        incident = await repo.find_open_by_device(UUID(str(device_id_raw)))
+                    except (ValueError, TypeError):
+                        incident = None
+
+                if incident is not None and incident.glpi_ticket_id is None:
+                    incident.set_glpi_ticket_id(ticket_id)
+                    await repo.save(incident)
+                    await session.commit()
+                    logger.info(
+                        "Ticket GLPI #%d vinculado ao incidente %s no banco.",
+                        ticket_id,
+                        incident.id,
+                    )
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(
+                "Não foi possível persistir glpi_ticket_id=#%d no incidente (%s): %s",
+                ticket_id,
+                incident_id_raw or device_id_raw,
+                exc,
+            )
 
     async def _handle_event(self, event_type: str, payload: dict[str, Any]) -> None:
         """Processa um evento de incidente e abre o chamado no GLPI se necessário."""
@@ -149,6 +203,8 @@ class GlpiTicketConsumer:
                         probe_details_json=json.dumps(probe_details, indent=2, ensure_ascii=False),
                     )
                     await glpi.add_followup(ticket_id, followup_text, private=True)
+
+            await self._persist_glpi_ticket_id(payload, ticket_id)
 
             if event_id:
                 await self._idempotency_guard.mark_processed(event_id, "GlpiTicketConsumer")

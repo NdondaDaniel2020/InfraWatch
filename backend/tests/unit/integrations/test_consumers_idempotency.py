@@ -98,6 +98,73 @@ async def test_glpi_ticket_consumer_deduplicates_redelivered_events(idempotency_
     await event_bus.close()
 
 
+@pytest.mark.asyncio
+async def test_glpi_ticket_consumer_persists_ticket_id_to_incident(
+    idempotency_guard, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Garante que o ticket_id criado no GLPI seja persistido no incidente no PostgreSQL."""
+    import sys
+    from contextlib import asynccontextmanager
+    from types import ModuleType
+    from unittest.mock import MagicMock
+
+    event_bus = InMemoryEventBus()
+    incident_id = uuid4()
+
+    mock_incident = MagicMock()
+    mock_incident.id = incident_id
+    mock_incident.glpi_ticket_id = None
+
+    mock_repo = AsyncMock()
+    mock_repo.get_by_id.return_value = mock_incident
+
+    fake_repo_mod = ModuleType("src.contexts.alerting.database.repository")
+    fake_repo_mod.IncidentRepository = MagicMock(return_value=mock_repo)  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "src.contexts.alerting.database.repository", fake_repo_mod)
+
+    mock_session = AsyncMock()
+
+    @asynccontextmanager
+    async def fake_session_factory():
+        yield mock_session
+
+    consumer = GlpiTicketConsumer(
+        event_bus=event_bus,  # type: ignore[arg-type]
+        glpi_base_url="http://mock-glpi/apirest.php",
+        glpi_app_token="mock_app_token",
+        glpi_user_token="mock_user_token",
+        idempotency_guard=idempotency_guard,
+        session_factory=fake_session_factory,
+    )
+
+    payload = {
+        "event_id": str(uuid4()),
+        "incident_id": str(incident_id),
+        "event_type": "IncidentTriggeredEvent",
+        "severity": "CRITICAL",
+        "device_name": "SW-CORE-LUANDA-01",
+        "device_ip": "10.0.1.1",
+        "occurred_at": "2026-12-07T10:00:00Z",
+    }
+
+    mock_client_instance = AsyncMock()
+    mock_client_instance.open_ticket.return_value = 96
+    mock_client_instance.__aenter__.return_value = mock_client_instance
+    mock_client_instance.__aexit__.return_value = None
+
+    with patch(
+        "src.contexts.alerting.consumers.glpi_ticket_consumer.GlpiClient",
+        return_value=mock_client_instance,
+    ):
+        await consumer._handle_event("IncidentTriggeredEvent", payload)
+
+    mock_repo.get_by_id.assert_awaited_once_with(incident_id)
+    mock_incident.set_glpi_ticket_id.assert_called_once_with(96)
+    mock_repo.save.assert_awaited_once_with(mock_incident)
+    mock_session.commit.assert_awaited_once()
+    await event_bus.close()
+
+
 # ============================================================================
 # 2. IamEmailConsumer Idempotency
 # ============================================================================
