@@ -126,7 +126,9 @@ class GlpiTicketConsumer:
         try:
             factory = self._session_factory or get_session_factory()
         except Exception as exc:  # noqa: BLE001
-            logger.debug("Session factory indisponível para vincular ticket #%d: %s", ticket_id, exc)
+            logger.debug(
+                "Session factory indisponível para vincular ticket #%d: %s", ticket_id, exc
+            )
             return
 
         try:
