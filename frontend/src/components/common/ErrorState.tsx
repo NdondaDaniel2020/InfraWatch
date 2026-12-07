@@ -53,8 +53,8 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
 
   const containerClasses =
     variant === "card"
-      ? "p-6 rounded-xl border border-slate-800 bg-[#0c1322] shadow-sm text-center"
-      : "p-8 rounded-2xl border border-slate-800/80 bg-[#0B0F17]/90 text-center";
+      ? "p-6 rounded-xl border border-obsidian-800 bg-obsidian-900 shadow-sm text-center"
+      : "p-8 rounded-2xl border border-obsidian-800/80 bg-obsidian-900/90 text-center";
 
   return (
     <div
@@ -73,7 +73,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
         <Button
           onClick={() => void onRetry()}
           disabled={isRetrying}
-          className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+          className="bg-obsidian-850 hover:bg-slate-700 text-slate-200 border border-obsidian-700"
         >
           <RefreshCw className={`w-4 h-4 mr-2 ${isRetrying ? "animate-spin" : ""}`} />
           {isRetrying ? "Tentando reconectar..." : "Tentar novamente"}

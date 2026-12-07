@@ -146,9 +146,9 @@ export const EdgeConfigModal: React.FC<EdgeConfigModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-[560px] bg-[#0e1524]/95 border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden my-auto backdrop-blur-xl">
+      <div className="relative w-full max-w-[560px] bg-obsidian-900/95 border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden my-auto backdrop-blur-xl">
         {/* Header */}
-        <header className="px-6 py-4 flex items-center justify-between border-b border-slate-800/80 bg-[#080c14]/70 shrink-0">
+        <header className="px-6 py-4 flex items-center justify-between border-b border-obsidian-800/80 bg-obsidian-950/70 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0 shadow-lg shadow-emerald-950/20">
               <Network className="w-5 h-5" />
@@ -178,7 +178,7 @@ export const EdgeConfigModal: React.FC<EdgeConfigModalProps> = ({
         </header>
 
         {/* Nós Envolvidos */}
-        <div className="px-6 py-3 bg-[#0a0f1a]/70 border-b border-slate-800/80 flex items-center justify-between text-xs font-mono">
+        <div className="px-6 py-3 bg-obsidian-950/70 border-b border-obsidian-800/80 flex items-center justify-between text-xs font-mono">
           <div className="flex items-center gap-2 truncate">
             <span className="text-slate-400">Origem:</span>
             <span className="text-white font-bold truncate">
@@ -204,7 +204,7 @@ export const EdgeConfigModal: React.FC<EdgeConfigModalProps> = ({
               <select
                 value={linkType}
                 onChange={(e) => setLinkType(e.target.value)}
-                className="w-full px-3 py-2 bg-obsidian-950/80 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 bg-obsidian-950/80 border border-obsidian-800 rounded-lg text-xs font-mono text-slate-200 outline-none focus:border-emerald-500"
               >
                 <option value="fiber">Fibra Óptica (fiber)</option>
                 <option value="ethernet">Ethernet / 10G / UTP (ethernet)</option>
@@ -226,7 +226,7 @@ export const EdgeConfigModal: React.FC<EdgeConfigModalProps> = ({
                 value={bandwidthGbps}
                 onChange={(e) => setBandwidthGbps(e.target.value)}
                 placeholder="Ex: 10 ou 100"
-                className="w-full px-3 py-2 bg-obsidian-950/80 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 bg-obsidian-950/80 border border-obsidian-800 rounded-lg text-xs font-mono text-slate-200 outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -239,7 +239,7 @@ export const EdgeConfigModal: React.FC<EdgeConfigModalProps> = ({
                 placeholder="Ex: Te1/0/1, GE0/0/1, eth0"
                 value={portSrc}
                 onChange={(e) => setPortSrc(e.target.value)}
-                className="w-full px-3 py-2 bg-obsidian-950/80 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 bg-obsidian-950/80 border border-obsidian-800 rounded-lg text-xs font-mono text-slate-200 outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -252,13 +252,13 @@ export const EdgeConfigModal: React.FC<EdgeConfigModalProps> = ({
                 placeholder="Ex: Te1/0/2, GE0/0/2, eth1"
                 value={portDst}
                 onChange={(e) => setPortDst(e.target.value)}
-                className="w-full px-3 py-2 bg-obsidian-950/80 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 bg-obsidian-950/80 border border-obsidian-800 rounded-lg text-xs font-mono text-slate-200 outline-none focus:border-emerald-500"
               />
             </div>
           </div>
 
           {/* Footer de Ações */}
-          <div className="flex items-center justify-between pt-4 border-t border-slate-800/80 mt-2">
+          <div className="flex items-center justify-between pt-4 border-t border-obsidian-800/80 mt-2">
             <div>
               {mode === "edit" && (
                 <button
@@ -281,7 +281,7 @@ export const EdgeConfigModal: React.FC<EdgeConfigModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition-colors"
+                className="px-4 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-obsidian-850/60 transition-colors"
               >
                 Cancelar
               </button>

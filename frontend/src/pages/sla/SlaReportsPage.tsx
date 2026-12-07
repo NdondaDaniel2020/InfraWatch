@@ -264,14 +264,14 @@ export const SlaReportsPage: React.FC = () => {
                 className="bg-transparent border-0 text-xs font-medium text-white focus:ring-0 p-0 pr-6 cursor-pointer outline-none w-full sm:w-auto min-w-0 truncate"
               >
                 {organizations.length === 0 && (
-                  <option value="" className="bg-[#0e1524] text-white">
+                  <option value="" className="bg-obsidian-900 text-white">
                     {isLoadingOrganizations
                       ? "Carregando organizações..."
                       : "Nenhuma organização disponível"}
                   </option>
                 )}
                 {organizations.map((org) => (
-                  <option key={org.id} value={org.id} className="bg-[#0e1524] text-white">
+                  <option key={org.id} value={org.id} className="bg-obsidian-900 text-white">
                     {org.name}
                   </option>
                 ))}
@@ -297,12 +297,12 @@ export const SlaReportsPage: React.FC = () => {
               onChange={(e) => setSelectedPeriod(e.target.value as SlaReportingPeriod)}
               className="bg-transparent border-0 text-xs font-mono text-slate-300 focus:ring-0 p-0 pr-6 cursor-pointer outline-none w-full sm:w-auto min-w-0 truncate"
             >
-              <option value="last_7d" className="bg-[#0e1524] text-white">Últimos 7 dias</option>
-              <option value="last_30d" className="bg-[#0e1524] text-white">Últimos 30 dias</option>
-              <option value="current_month" className="bg-[#0e1524] text-white">
+              <option value="last_7d" className="bg-obsidian-900 text-white">Últimos 7 dias</option>
+              <option value="last_30d" className="bg-obsidian-900 text-white">Últimos 30 dias</option>
+              <option value="current_month" className="bg-obsidian-900 text-white">
                 Mês Vigente{overview?.periodLabel ? ` (${overview.periodLabel})` : ""}
               </option>
-              <option value="last_90d" className="bg-[#0e1524] text-white">Último Trimestre (90 dias)</option>
+              <option value="last_90d" className="bg-obsidian-900 text-white">Último Trimestre (90 dias)</option>
             </select>
           </div>
 
