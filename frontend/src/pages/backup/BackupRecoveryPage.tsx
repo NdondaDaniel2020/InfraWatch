@@ -308,19 +308,19 @@ export const BackupRecoveryPage: React.FC<BackupRecoveryPageProps> = ({
         {/* Right side: Resiliência Badges */}
         <div className="flex items-center gap-2 text-xs font-mono pt-1 xl:justify-end flex-wrap">
           {/* RPO */}
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#091224] border border-[#162746] text-slate-300">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-obsidian-900 border border-obsidian-800 text-slate-300">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
             <span className="text-slate-400">RPO:</span>
             <span className="text-cyan-400 font-semibold">&lt; 24h</span>
           </div>
           {/* Encryption Badge */}
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#091224] border border-[#162746] text-slate-300">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-obsidian-900 border border-obsidian-800 text-slate-300">
             <Lock className="w-3.5 h-3.5 text-cyan-400" />
             <span className="text-slate-400">Cifra:</span>
             <span className="text-cyan-400 font-semibold tracking-wide">AES-256-GCM</span>
           </div>
           {/* WORM Badge */}
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#091224] border border-[#162746] text-slate-300">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-obsidian-900 border border-obsidian-800 text-slate-300">
             <Shield className="w-3.5 h-3.5 text-amber-400" />
             <span className="text-slate-400">WORM:</span>
             <span className="text-amber-400 font-semibold">Ativa (30d)</span>
@@ -341,7 +341,7 @@ export const BackupRecoveryPage: React.FC<BackupRecoveryPageProps> = ({
 
       {/* 2. HeroExecutionCard: Execução Manual On-Demand [BLAST RADIUS ZERO] */}
       <section
-        className="rounded-xl border border-emerald-500/25 bg-[#091222]/90 shadow-[0_0_20px_-3px_rgba(16,185,129,0.12)] p-4 lg:p-5 relative overflow-hidden"
+        className="rounded-xl border border-emerald-500/25 bg-obsidian-900/90 shadow-[0_0_20px_-3px_rgba(16,185,129,0.12)] p-4 lg:p-5 relative overflow-hidden"
         data-purpose="manual-execution-card"
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -373,7 +373,7 @@ export const BackupRecoveryPage: React.FC<BackupRecoveryPageProps> = ({
               {isLoading ? (
                 <div
                   data-testid="hero-gdrive-skeleton"
-                  className="w-28 h-8 rounded-lg bg-[#0c1830] border border-slate-800/80 animate-pulse"
+                  className="w-28 h-8 rounded-lg bg-obsidian-850 border border-obsidian-800/80 animate-pulse"
                 />
               ) : !isGDriveConfigured ? (
                 <button
@@ -382,7 +382,7 @@ export const BackupRecoveryPage: React.FC<BackupRecoveryPageProps> = ({
                   onClick={handleConnectGDrive}
                   disabled={isConnectingGDrive}
                   title="Google Drive: Clique para tentar conectar com os serviços Google."
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-700/60 bg-[#0c1830]/60 text-slate-400 hover:text-white hover:border-slate-500 text-xs font-mono font-medium transition shadow-sm cursor-pointer"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-obsidian-700/60 bg-obsidian-850/60 text-slate-400 hover:text-white hover:border-slate-500 text-xs font-mono font-medium transition shadow-sm cursor-pointer"
                 >
                   <span>Google Drive</span>
                   {isConnectingGDrive ? (
@@ -431,13 +431,13 @@ export const BackupRecoveryPage: React.FC<BackupRecoveryPageProps> = ({
               {isLoading ? (
                 <div
                   data-testid="hero-r2-skeleton"
-                  className="w-28 h-8 rounded-lg bg-[#0c1830] border border-slate-800/80 animate-pulse"
+                  className="w-28 h-8 rounded-lg bg-obsidian-850 border border-obsidian-800/80 animate-pulse"
                 />
               ) : !isR2Configured ? (
                 <span
                   data-testid="hero-r2-btn-unconfigured"
                   title="Cloudflare R2: Não configurado no servidor"
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-700/60 bg-[#0c1830]/60 text-slate-500 text-xs font-mono font-medium cursor-not-allowed opacity-80"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-obsidian-700/60 bg-obsidian-850/60 text-slate-500 text-xs font-mono font-medium cursor-not-allowed opacity-80"
                 >
                   <span>Cloudflare R2</span>
                   <MinusCircle className="w-3.5 h-3.5 text-slate-500" />
@@ -457,7 +457,7 @@ export const BackupRecoveryPage: React.FC<BackupRecoveryPageProps> = ({
                   data-testid="hero-r2-btn-connected"
                   onClick={() => handleRefreshService("r2")}
                   title="Cloudflare R2 ativo. Clique para atualizar status."
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#1b2f57] bg-[#0c1830] text-slate-200 text-xs font-mono font-medium hover:border-[#2b4575] transition shadow-sm cursor-pointer"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-obsidian-700 bg-obsidian-850 text-slate-200 text-xs font-mono font-medium hover:border-obsidian-600 transition shadow-sm cursor-pointer"
                 >
                   <span>Cloudflare R2</span>
                   {r2ShowSuccess ? (
@@ -542,7 +542,7 @@ export const BackupRecoveryPage: React.FC<BackupRecoveryPageProps> = ({
 
       {/* 5. Faixa de Conformidade Regulatória (Rodapé) */}
       <footer
-        className="bg-[#091122]/60 border border-[#14233f] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs font-mono"
+        className="bg-obsidian-900/60 border border-obsidian-800 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs font-mono"
         data-purpose="compliance-regulatory-footer"
       >
         <div className="flex items-start sm:items-center gap-3">
@@ -560,7 +560,7 @@ export const BackupRecoveryPage: React.FC<BackupRecoveryPageProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-6 md:border-l md:border-[#14233f] md:pl-6 text-[11px] shrink-0">
+        <div className="flex flex-wrap items-center gap-6 md:border-l md:border-obsidian-800 md:pl-6 text-[11px] shrink-0">
           <div>
             <div className="text-slate-500 uppercase tracking-wider text-[10px]">
               Chave Pública ED25519

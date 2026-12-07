@@ -150,7 +150,7 @@ export const ZabbixSettingsTab: React.FC<Props> = ({ statusItem, onRefresh }) =>
   return (
     <div className="space-y-6">
       {/* Status Bar */}
-      <div className="bg-[#0f172a]/80 border border-slate-800 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-obsidian-900/80 border border-obsidian-800 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400">
             <Activity className="w-6 h-6" />
@@ -162,7 +162,7 @@ export const ZabbixSettingsTab: React.FC<Props> = ({ statusItem, onRefresh }) =>
                 className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${
                   statusItem?.enabled
                     ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                    : "bg-slate-800 text-slate-400 border border-slate-700"
+                    : "bg-obsidian-850 text-slate-400 border border-obsidian-700"
                 }`}
               >
                 {statusItem?.enabled ? "ATIVO" : "DESABILITADO"}
@@ -171,7 +171,7 @@ export const ZabbixSettingsTab: React.FC<Props> = ({ statusItem, onRefresh }) =>
                 className={`text-xs px-2 py-0.5 rounded-full font-medium flex items-center gap-1 ${
                   isDatabaseSource
                     ? "bg-cyan-500/10 text-cyan-400 border border-cyan-500/30"
-                    : "bg-slate-800 text-slate-400 border border-slate-700"
+                    : "bg-obsidian-850 text-slate-400 border border-obsidian-700"
                 }`}
               >
                 {isDatabaseSource ? <Database className="w-3 h-3" /> : <Terminal className="w-3 h-3" />}
@@ -237,7 +237,7 @@ export const ZabbixSettingsTab: React.FC<Props> = ({ statusItem, onRefresh }) =>
       {/* Parameter Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Left Card: Active Operative Parameters */}
-        <div className="bg-[#0f172a]/60 border border-slate-800 rounded-xl p-5 flex flex-col justify-between space-y-4">
+        <div className="bg-obsidian-900/60 border border-obsidian-800 rounded-xl p-5 flex flex-col justify-between space-y-4">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
@@ -246,32 +246,32 @@ export const ZabbixSettingsTab: React.FC<Props> = ({ statusItem, onRefresh }) =>
               </h4>
               <span
                 className={`text-xs px-2 py-0.5 rounded font-mono ${
-                  isDatabaseSource ? "bg-cyan-500/10 text-cyan-400" : "bg-slate-800 text-slate-400"
+                  isDatabaseSource ? "bg-cyan-500/10 text-cyan-400" : "bg-obsidian-850 text-slate-400"
                 }`}
               >
                 {isDatabaseSource ? "DB Override" : "Factory Default"}
               </span>
             </div>
             <div className="space-y-3 text-xs">
-              <div className="flex justify-between items-center py-2 border-b border-slate-800">
+              <div className="flex justify-between items-center py-2 border-b border-obsidian-800">
                 <span className="text-slate-400">ZABBIX_API_URL</span>
                 <span className="text-slate-200 font-mono truncate max-w-[240px]" title={statusItem?.endpoint || ""}>
                   {statusItem?.endpoint || "Não configurado"}
                 </span>
               </div>
-              <div className="flex justify-between items-center py-2 border-b border-slate-800">
+              <div className="flex justify-between items-center py-2 border-b border-obsidian-800">
                 <span className="text-slate-400">ZABBIX_API_TOKEN</span>
                 <span className="text-slate-200 font-mono">
                   {statusItem?.details?.api_token_configured ? "•••••••• (Configurado)" : "Não configurado"}
                 </span>
               </div>
-              <div className="flex justify-between items-center py-2 border-b border-slate-800">
+              <div className="flex justify-between items-center py-2 border-b border-obsidian-800">
                 <span className="text-slate-400">ZABBIX_USER</span>
                 <span className="text-slate-200 font-mono">
                   {typeof statusItem?.details?.user === "string" ? statusItem.details.user : "Admin"}
                 </span>
               </div>
-              <div className="flex justify-between items-center py-2 border-b border-slate-800">
+              <div className="flex justify-between items-center py-2 border-b border-obsidian-800">
                 <span className="text-slate-400">Status Operacional</span>
                 <span
                   className={`font-mono font-medium ${statusItem?.configured ? "text-emerald-400" : "text-amber-400"}`}
@@ -291,12 +291,12 @@ export const ZabbixSettingsTab: React.FC<Props> = ({ statusItem, onRefresh }) =>
           </div>
 
           {isDatabaseSource && (
-            <div className="pt-2 border-t border-slate-800/80">
+            <div className="pt-2 border-t border-obsidian-800/80">
               <button
                 type="button"
                 onClick={handleReset}
                 disabled={resetting || saving}
-                className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs text-slate-400 hover:text-white bg-slate-900/60 hover:bg-slate-800 border border-slate-800 rounded-lg transition"
+                className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs text-slate-400 hover:text-white bg-obsidian-900/60 hover:bg-obsidian-850 border border-obsidian-800 rounded-lg transition"
               >
                 {resetting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />}
                 {resetting ? "Restaurando..." : "Restaurar Padrão de Fábrica (.env)"}
@@ -306,13 +306,13 @@ export const ZabbixSettingsTab: React.FC<Props> = ({ statusItem, onRefresh }) =>
         </div>
 
         {/* Right Card: Configure & Persist Parameters */}
-        <form onSubmit={handleSave} className="bg-[#0f172a]/60 border border-slate-800 rounded-xl p-5 space-y-4">
+        <form onSubmit={handleSave} className="bg-obsidian-900/60 border border-obsidian-800 rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
               <Settings2 className="w-4 h-4 text-cyan-400" />
               Configurar Parâmetros de Integração
             </h4>
-            <span className="text-[10px] uppercase font-mono px-2 py-0.5 bg-slate-800 text-slate-400 rounded">
+            <span className="text-[10px] uppercase font-mono px-2 py-0.5 bg-obsidian-850 text-slate-400 rounded">
               Persistência Web
             </span>
           </div>
@@ -332,7 +332,7 @@ export const ZabbixSettingsTab: React.FC<Props> = ({ statusItem, onRefresh }) =>
                   placeholder="http://zabbix:8080/api_jsonrpc.php"
                   value={apiUrl}
                   onChange={(e) => setApiUrl(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+                  className="w-full pl-9 pr-3 py-2 bg-obsidian-900 border border-obsidian-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
                 />
               </div>
             </div>
@@ -344,7 +344,7 @@ export const ZabbixSettingsTab: React.FC<Props> = ({ statusItem, onRefresh }) =>
                 placeholder={statusItem?.details?.api_token_configured ? "Manter token salvo" : "Token permanente Zabbix"}
                 value={apiToken}
                 onChange={(e) => setApiToken(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+                className="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
               />
             </div>
 
@@ -356,7 +356,7 @@ export const ZabbixSettingsTab: React.FC<Props> = ({ statusItem, onRefresh }) =>
                   placeholder="Admin"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+                  className="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
                 />
               </div>
               <div>
@@ -366,18 +366,18 @@ export const ZabbixSettingsTab: React.FC<Props> = ({ statusItem, onRefresh }) =>
                   placeholder="Manter senha salva ou alterar"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+                  className="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
                 />
               </div>
             </div>
 
-            <div className="pt-2 space-y-2 border-t border-slate-800">
+            <div className="pt-2 space-y-2 border-t border-obsidian-800">
               <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-300">
                 <input
                   type="checkbox"
                   checked={validateConnectivity}
                   onChange={(e) => setValidateConnectivity(e.target.checked)}
-                  className="rounded bg-slate-900 border-slate-700 text-cyan-600 focus:ring-0"
+                  className="rounded bg-obsidian-900 border-obsidian-700 text-cyan-600 focus:ring-0"
                 />
                 <span>Validar conectividade (pre-flight check) antes de salvar</span>
               </label>
@@ -387,7 +387,7 @@ export const ZabbixSettingsTab: React.FC<Props> = ({ statusItem, onRefresh }) =>
                   type="checkbox"
                   checked={enabled}
                   onChange={(e) => setEnabled(e.target.checked)}
-                  className="rounded bg-slate-900 border-slate-700 text-cyan-600 focus:ring-0"
+                  className="rounded bg-obsidian-900 border-obsidian-700 text-cyan-600 focus:ring-0"
                 />
                 <span>Habilitar sincronização com Zabbix</span>
               </label>
@@ -398,7 +398,7 @@ export const ZabbixSettingsTab: React.FC<Props> = ({ statusItem, onRefresh }) =>
                 type="button"
                 onClick={handleRunTest}
                 disabled={testing || saving}
-                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-medium transition"
+                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-obsidian-850 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-medium transition"
               >
                 {testing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
                 {testing ? "Testando..." : "Testar Conexão"}

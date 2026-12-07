@@ -279,10 +279,10 @@ export const MaintenanceWindowsPage: React.FC = () => {
   );
 
   return (
-    <main
+    <div
       data-testid="maintenance-windows-page"
       className="p-4 md:p-6 flex flex-col gap-6 w-full text-slate-100 font-sans"
-      role="main"
+      
     >
       {/* CABEÇALHO DA PÁGINA COM BREADCRUMB E AÇÕES PRINCIPAIS */}
       <section className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-obsidian-800">
@@ -771,6 +771,6 @@ export const MaintenanceWindowsPage: React.FC = () => {
         devices={devices}
         existingMaintenances={safeMaintenances}
       />
-    </main>
+    </div>
   );
 };

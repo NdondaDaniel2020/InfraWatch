@@ -38,7 +38,7 @@ export const BackupDestinationCards: React.FC<BackupDestinationCardsProps> = ({
       >
         {/* Skeleton Card 1: NVMe Host */}
         <article
-          className="bg-[#091122] border border-[#14233f] rounded-xl p-4 flex flex-col justify-between shadow-sm animate-pulse min-h-[220px]"
+          className="bg-obsidian-900 border border-obsidian-800 rounded-xl p-4 flex flex-col justify-between shadow-sm animate-pulse min-h-[220px]"
           data-testid="backup-card-skeleton-1"
         >
           <div>
@@ -60,7 +60,7 @@ export const BackupDestinationCards: React.FC<BackupDestinationCardsProps> = ({
             </div>
             <div className="space-y-1 mb-3.5">
               <div className="h-2.5 w-28 bg-[#14233f] rounded" />
-              <div className="h-8 w-full bg-[#050913] border border-[#14213a] rounded-md" />
+              <div className="h-8 w-full bg-obsidian-950 border border-[#14213a] rounded-md" />
             </div>
           </div>
           <div className="border-t border-[#131f38] pt-2.5 space-y-1">
@@ -77,7 +77,7 @@ export const BackupDestinationCards: React.FC<BackupDestinationCardsProps> = ({
 
         {/* Skeleton Card 2: Google Drive */}
         <article
-          className="bg-[#091122] border border-[#14233f] rounded-xl p-4 flex flex-col justify-between shadow-sm animate-pulse min-h-[220px]"
+          className="bg-obsidian-900 border border-obsidian-800 rounded-xl p-4 flex flex-col justify-between shadow-sm animate-pulse min-h-[220px]"
           data-testid="backup-card-skeleton-2"
         >
           <div>
@@ -99,7 +99,7 @@ export const BackupDestinationCards: React.FC<BackupDestinationCardsProps> = ({
             </div>
             <div className="space-y-1 mb-3.5">
               <div className="h-2.5 w-28 bg-[#14233f] rounded" />
-              <div className="h-8 w-full bg-[#050913] border border-[#14213a] rounded-md" />
+              <div className="h-8 w-full bg-obsidian-950 border border-[#14213a] rounded-md" />
             </div>
           </div>
           <div className="border-t border-[#131f38] pt-2.5 space-y-1">
@@ -116,7 +116,7 @@ export const BackupDestinationCards: React.FC<BackupDestinationCardsProps> = ({
 
         {/* Skeleton Card 3: Cloudflare R2 */}
         <article
-          className="bg-[#091122] border border-[#14233f] rounded-xl p-4 flex flex-col justify-between shadow-sm animate-pulse min-h-[220px]"
+          className="bg-obsidian-900 border border-obsidian-800 rounded-xl p-4 flex flex-col justify-between shadow-sm animate-pulse min-h-[220px]"
           data-testid="backup-card-skeleton-3"
         >
           <div>
@@ -138,7 +138,7 @@ export const BackupDestinationCards: React.FC<BackupDestinationCardsProps> = ({
             </div>
             <div className="space-y-1 mb-3.5">
               <div className="h-2.5 w-28 bg-[#14233f] rounded" />
-              <div className="h-8 w-full bg-[#050913] border border-[#14213a] rounded-md" />
+              <div className="h-8 w-full bg-obsidian-950 border border-[#14213a] rounded-md" />
             </div>
           </div>
           <div className="border-t border-[#131f38] pt-2.5 space-y-1">
@@ -163,7 +163,7 @@ export const BackupDestinationCards: React.FC<BackupDestinationCardsProps> = ({
       aria-label="Topologia de Destinos de Backup 3-2-1"
     >
       {/* Card 1: NVMe Host */}
-      <article className="bg-[#091122] border border-[#14233f] hover:border-[#1d325a] rounded-xl p-4 flex flex-col justify-between transition-colors shadow-sm">
+      <article className="bg-obsidian-900 border border-obsidian-800 hover:border-[#1d325a] rounded-xl p-4 flex flex-col justify-between transition-colors shadow-sm">
         <div>
           {/* Header */}
           <div className="flex items-center justify-between mb-3.5">
@@ -200,7 +200,7 @@ export const BackupDestinationCards: React.FC<BackupDestinationCardsProps> = ({
             <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
               Caminho Local Atômico
             </span>
-            <div className="flex items-center justify-between bg-[#050913] border border-[#14213a] rounded-md px-2.5 py-1.5 font-mono text-xs text-slate-300">
+            <div className="flex items-center justify-between bg-obsidian-950 border border-[#14213a] rounded-md px-2.5 py-1.5 font-mono text-xs text-slate-300">
               <span className="truncate">{local?.path || "/var/backups/infrawatch"}</span>
               <button
                 type="button"
@@ -238,7 +238,7 @@ export const BackupDestinationCards: React.FC<BackupDestinationCardsProps> = ({
       {(() => {
         const isConnected = Boolean(gdrive?.configured && gdrive?.authorized);
         return (
-          <article className="bg-[#091122] border border-[#14233f] hover:border-[#1d325a] rounded-xl p-4 flex flex-col justify-between transition-colors shadow-sm">
+          <article className="bg-obsidian-900 border border-obsidian-800 hover:border-[#1d325a] rounded-xl p-4 flex flex-col justify-between transition-colors shadow-sm">
             <div>
               {/* Header */}
               <div className="flex items-center justify-between mb-3.5">
@@ -254,7 +254,7 @@ export const BackupDestinationCards: React.FC<BackupDestinationCardsProps> = ({
                     onClick={onConnectGDrive}
                     title="Google Drive: Clique para tentar conectar com os serviços Google."
                     data-testid="badge-service-not-configured"
-                    className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-[#0c1830] border border-[#172747] text-slate-500 hover:text-slate-300 hover:border-slate-600 transition cursor-pointer tracking-wider"
+                    className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-obsidian-850 border border-[#172747] text-slate-500 hover:text-slate-300 hover:border-slate-600 transition cursor-pointer tracking-wider"
                   >
                     Não Configurado
                   </button>
@@ -307,7 +307,7 @@ export const BackupDestinationCards: React.FC<BackupDestinationCardsProps> = ({
                 <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
                   Diretório Remoto Offsite
                 </span>
-                <div className="flex items-center justify-between bg-[#050913] border border-[#14213a] rounded-md px-2.5 py-1.5 font-mono text-xs text-slate-400">
+                <div className="flex items-center justify-between bg-obsidian-950 border border-[#14213a] rounded-md px-2.5 py-1.5 font-mono text-xs text-slate-400">
                   <span className="truncate">
                     {isConnected && gdrive ? gdrive.remote_directory : "—"}
                   </span>
@@ -357,7 +357,7 @@ export const BackupDestinationCards: React.FC<BackupDestinationCardsProps> = ({
       {(() => {
         const isConnected = Boolean(r2?.configured && r2?.authorized);
         return (
-          <article className="bg-[#091122] border border-[#14233f] hover:border-[#1d325a] rounded-xl p-4 flex flex-col justify-between transition-colors shadow-sm">
+          <article className="bg-obsidian-900 border border-obsidian-800 hover:border-[#1d325a] rounded-xl p-4 flex flex-col justify-between transition-colors shadow-sm">
             <div>
               {/* Header */}
               <div className="flex items-center justify-between mb-3.5">
@@ -370,7 +370,7 @@ export const BackupDestinationCards: React.FC<BackupDestinationCardsProps> = ({
                 {!isConnected ? (
                   <span
                     data-testid="badge-service-not-configured"
-                    className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-[#0c1830] border border-[#172747] text-slate-500 tracking-wider"
+                    className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-obsidian-850 border border-[#172747] text-slate-500 tracking-wider"
                   >
                     Não Configurado
                   </span>
@@ -420,7 +420,7 @@ export const BackupDestinationCards: React.FC<BackupDestinationCardsProps> = ({
                 <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
                   S3 Bucket Endpoint
                 </span>
-                <div className="flex items-center justify-between bg-[#050913] border border-[#14213a] rounded-md px-2.5 py-1.5 font-mono text-xs text-slate-400">
+                <div className="flex items-center justify-between bg-obsidian-950 border border-[#14213a] rounded-md px-2.5 py-1.5 font-mono text-xs text-slate-400">
                   <span className="truncate">
                     {isConnected && r2 ? r2.bucket : "—"}
                   </span>

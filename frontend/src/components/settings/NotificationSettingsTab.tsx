@@ -303,8 +303,8 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
               }}
               className={`p-4 rounded-xl border text-left transition-all ${
                 isSelected
-                  ? "bg-slate-800/80 border-cyan-500/50 shadow-lg shadow-cyan-500/10"
-                  : "bg-[#0f172a]/60 border-slate-800 hover:border-slate-700"
+                  ? "bg-obsidian-850/80 border-cyan-500/50 shadow-lg shadow-cyan-500/10"
+                  : "bg-obsidian-900/60 border-obsidian-800 hover:border-obsidian-700"
               }`}
             >
               <div className="flex items-center justify-between mb-3">
@@ -316,7 +316,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                     className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-medium ${
                       ch.status?.enabled
                         ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                        : "bg-slate-800 text-slate-400 border border-slate-700"
+                        : "bg-obsidian-850 text-slate-400 border border-obsidian-700"
                     }`}
                   >
                     {ch.status?.enabled ? "ATIVO" : "INATIVO"}
@@ -325,7 +325,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                     className={`text-[9px] px-1.5 py-0.5 rounded-full font-mono flex items-center gap-0.5 ${
                       isDb
                         ? "bg-cyan-500/10 text-cyan-400 border border-cyan-500/30"
-                        : "bg-slate-800/80 text-slate-400 border border-slate-700/50"
+                        : "bg-obsidian-850/80 text-slate-400 border border-obsidian-700/50"
                     }`}
                     title={isDb ? "Configurado no Banco de Dados" : "Configurado via .env"}
                   >
@@ -344,7 +344,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
       </div>
 
       {/* Status Bar com Botão de Testar Conexão In-Process (Idêntico ao Zabbix e GLPI) */}
-      <div className="bg-[#0f172a]/80 border border-slate-800 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-obsidian-900/80 border border-obsidian-800 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className={`p-3 rounded-lg border ${currentCard.color}`}>
             <CurrentIcon className="w-6 h-6" />
@@ -356,7 +356,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                 className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${
                   currentStatus?.enabled
                     ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                    : "bg-slate-800 text-slate-400 border border-slate-700"
+                    : "bg-obsidian-850 text-slate-400 border border-obsidian-700"
                 }`}
               >
                 {currentStatus?.enabled ? "ATIVO" : "DESABILITADO"}
@@ -365,7 +365,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                 className={`text-xs px-2.5 py-0.5 rounded-full font-medium flex items-center gap-1 ${
                   isDatabaseSource
                     ? "bg-cyan-500/10 text-cyan-400 border border-cyan-500/30"
-                    : "bg-slate-800 text-slate-400 border border-slate-700"
+                    : "bg-obsidian-850 text-slate-400 border border-obsidian-700"
                 }`}
               >
                 {isDatabaseSource ? <Database className="w-3 h-3" /> : <Terminal className="w-3 h-3" />}
@@ -428,8 +428,8 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
       )}
 
       {/* Editor & Persistence Form Panel */}
-      <div className="bg-[#0f172a]/80 border border-slate-800 rounded-xl p-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="bg-obsidian-900/80 border border-obsidian-800 rounded-xl p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-obsidian-800 pb-4">
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-cyan-500/10 border border-cyan-500/20 rounded-lg text-cyan-400">
               <Settings2 className="w-5 h-5" />
@@ -453,7 +453,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                 type="button"
                 onClick={handleResetChannel}
                 disabled={resetting || saving}
-                className="flex items-center gap-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg text-xs font-medium transition border border-slate-700"
+                className="flex items-center gap-1.5 px-3 py-2 bg-obsidian-850 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg text-xs font-medium transition border border-obsidian-700"
               >
                 {resetting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />}
                 Restaurar Padrão (.env)
@@ -489,7 +489,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                     }
                     value={telegramToken}
                     onChange={(e) => setTelegramToken(e.target.value)}
-                    className="w-full px-3 py-2 pl-9 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+                    className="w-full px-3 py-2 pl-9 bg-obsidian-900 border border-obsidian-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
                   />
                   <Lock className="w-4 h-4 text-slate-500 absolute left-2.5 top-2.5" />
                 </div>
@@ -502,7 +502,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                   placeholder="Ex: -1001234567890 ou @meu_canal"
                   value={telegramChatId}
                   onChange={(e) => setTelegramChatId(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+                  className="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
                 />
               </div>
 
@@ -512,7 +512,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                   id="telegram_enabled"
                   checked={telegramEnabled}
                   onChange={(e) => setTelegramEnabled(e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-cyan-600 focus:ring-cyan-500"
+                  className="w-4 h-4 rounded border-obsidian-700 bg-obsidian-900 text-cyan-600 focus:ring-cyan-500"
                 />
                 <label htmlFor="telegram_enabled" className="text-xs text-slate-300 font-medium cursor-pointer">
                   Habilitar envio de alertas via Telegram Bot
@@ -532,7 +532,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                   placeholder="Ex: http://localhost:8085/message/sendText/infrawatch"
                   value={whatsappGatewayUrl}
                   onChange={(e) => setWhatsappGatewayUrl(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+                  className="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
                   required
                 />
               </div>
@@ -551,7 +551,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                     }
                     value={whatsappToken}
                     onChange={(e) => setWhatsappToken(e.target.value)}
-                    className="w-full px-3 py-2 pl-9 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+                    className="w-full px-3 py-2 pl-9 bg-obsidian-900 border border-obsidian-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
                   />
                   <Lock className="w-4 h-4 text-slate-500 absolute left-2.5 top-2.5" />
                 </div>
@@ -564,7 +564,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                   placeholder="Ex: +244923456789 ou 12036304@g.us"
                   value={whatsappRecipient}
                   onChange={(e) => setWhatsappRecipient(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+                  className="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
                 />
               </div>
 
@@ -574,7 +574,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                   id="whatsapp_enabled"
                   checked={whatsappEnabled}
                   onChange={(e) => setWhatsappEnabled(e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-cyan-600 focus:ring-cyan-500"
+                  className="w-4 h-4 rounded border-obsidian-700 bg-obsidian-900 text-cyan-600 focus:ring-cyan-500"
                 />
                 <label htmlFor="whatsapp_enabled" className="text-xs text-slate-300 font-medium cursor-pointer">
                   Habilitar envio de alertas via WhatsApp Gateway
@@ -594,7 +594,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                   placeholder="Ex: smtp.gmail.com ou mail.rcsangola.co.ao"
                   value={smtpHost}
                   onChange={(e) => setSmtpHost(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+                  className="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
                   required
                 />
               </div>
@@ -606,7 +606,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                   placeholder="587"
                   value={smtpPort}
                   onChange={(e) => setSmtpPort(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+                  className="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
                 />
               </div>
 
@@ -619,7 +619,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                   placeholder="Ex: noc-alerts@rcsangola.co.ao"
                   value={smtpFrom}
                   onChange={(e) => setSmtpFrom(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+                  className="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
                   required
                 />
               </div>
@@ -631,7 +631,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                   placeholder="Ex: noc-alerts@rcsangola.co.ao"
                   value={smtpUser}
                   onChange={(e) => setSmtpUser(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+                  className="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
                 />
               </div>
 
@@ -649,7 +649,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                     }
                     value={smtpPassword}
                     onChange={(e) => setSmtpPassword(e.target.value)}
-                    className="w-full px-3 py-2 pl-9 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+                    className="w-full px-3 py-2 pl-9 bg-obsidian-900 border border-obsidian-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
                   />
                   <Lock className="w-4 h-4 text-slate-500 absolute left-2.5 top-2.5" />
                 </div>
@@ -662,7 +662,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                   placeholder="Ex: plantao-noc@rcsangola.co.ao"
                   value={smtpRecipient}
                   onChange={(e) => setSmtpRecipient(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+                  className="w-full px-3 py-2 bg-obsidian-900 border border-obsidian-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
                 />
               </div>
 
@@ -672,7 +672,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                     type="checkbox"
                     checked={smtpTls}
                     onChange={(e) => setSmtpTls(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-cyan-600 focus:ring-cyan-500"
+                    className="w-4 h-4 rounded border-obsidian-700 bg-obsidian-900 text-cyan-600 focus:ring-cyan-500"
                   />
                   Habilitar TLS (STARTTLS)
                 </label>
@@ -682,7 +682,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                     type="checkbox"
                     checked={smtpEnabled}
                     onChange={(e) => setSmtpEnabled(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-cyan-600 focus:ring-cyan-500"
+                    className="w-4 h-4 rounded border-obsidian-700 bg-obsidian-900 text-cyan-600 focus:ring-cyan-500"
                   />
                   Habilitar canal SMTP
                 </label>
@@ -713,7 +713,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                     }
                     value={webhookUrl}
                     onChange={(e) => setWebhookUrl(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
+                    className="w-full pl-9 pr-3 py-2 bg-obsidian-900 border border-obsidian-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono"
                   />
                   <Lock className="w-4 h-4 text-slate-500 absolute left-2.5 top-2.5" />
                 </div>
@@ -730,7 +730,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
                   id="webhook_enabled"
                   checked={webhookEnabled}
                   onChange={(e) => setWebhookEnabled(e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-cyan-600 focus:ring-cyan-500"
+                  className="w-4 h-4 rounded border-obsidian-700 bg-obsidian-900 text-cyan-600 focus:ring-cyan-500"
                 />
                 <label htmlFor="webhook_enabled" className="text-xs text-slate-300 font-medium cursor-pointer">
                   Habilitar envio de alertas via Webhook REST
@@ -741,7 +741,7 @@ export const NotificationSettingsTab: React.FC<Props> = ({ integrations, onRefre
         </form>
 
         {/* Security Note */}
-        <div className="p-3 bg-slate-900/70 border border-slate-800 rounded-lg flex items-center gap-2.5 text-xs text-slate-400">
+        <div className="p-3 bg-obsidian-900/70 border border-obsidian-800 rounded-lg flex items-center gap-2.5 text-xs text-slate-400">
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>
             Os testes e despachos utilizam as classes de notificação nativas assíncronas do backend em memória (sem

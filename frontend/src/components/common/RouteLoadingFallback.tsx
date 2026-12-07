@@ -19,7 +19,7 @@ export const RouteLoadingFallback: React.FC<RouteLoadingFallbackProps> = ({
       <div className="relative flex items-center justify-center">
         {/* Halo de pulso sutil NOC */}
         <div className="absolute w-12 h-12 rounded-full bg-cyan-500/10 animate-ping" />
-        <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 shadow-lg">
+        <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-obsidian-900 border border-obsidian-800 shadow-lg">
           <Loader2 className="w-5 h-5 text-cyan-400 animate-spin" />
         </div>
       </div>

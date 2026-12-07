@@ -260,9 +260,9 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-[720px] max-h-[92vh] bg-[#0e1524]/95 border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden my-auto backdrop-blur-xl">
+      <div className="relative w-full max-w-[720px] max-h-[92vh] bg-obsidian-900/95 border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden my-auto backdrop-blur-xl">
         {/* HEADER DO MODAL (IDÊNTICO AO MOCKUP) */}
-        <header className="px-7 py-5 flex items-start justify-between border-b border-slate-800/80 bg-[#080c14]/60 shrink-0">
+        <header className="px-7 py-5 flex items-start justify-between border-b border-obsidian-800/80 bg-obsidian-950/60 shrink-0">
           <div className="flex items-center gap-4">
             <div className="w-11 h-11 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0 shadow-lg shadow-emerald-950/20">
               <Server className="w-6 h-6" />
@@ -286,7 +286,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
             type="button"
             aria-label="Fechar Modal de Cadastro"
             onClick={onClose}
-            className="text-slate-400 hover:text-white hover:bg-slate-800/60 rounded-xl p-2 transition-colors cursor-pointer"
+            className="text-slate-400 hover:text-white hover:bg-obsidian-850/60 rounded-xl p-2 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -304,7 +304,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
         >
           {/* SEÇÃO 1: IDENTIFICAÇÃO DO ATIVO */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
+            <div className="flex items-center justify-between border-b border-obsidian-800/80 pb-2.5">
               <h3 className="font-display font-semibold text-sm text-slate-200 flex items-center gap-2">
                 <BadgeAlert className="w-4 h-4 text-emerald-400" />
                 Identificação & Localização
@@ -324,7 +324,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                     type="text"
                     {...register("hostname")}
                     placeholder="ex: SW-CORE-LUANDA-01"
-                    className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-mono text-xs focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-colors"
+                    className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2.5 text-white font-mono text-xs focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-colors"
                   />
                   <CheckCircle2 className="w-4 h-4 absolute right-3 top-2.5 text-emerald-400" />
                 </div>
@@ -341,7 +341,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                   type="text"
                   {...register("name")}
                   placeholder="ex: Switch Core Luanda 01"
-                  className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-200 text-xs focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-colors"
+                  className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2.5 text-slate-200 text-xs focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-colors"
                 />
                 {errors.name && <p className="text-[11px] text-rose-400">{errors.name.message}</p>}
               </div>
@@ -354,7 +354,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                 <select
                   id="device-category"
                   {...register("category")}
-                  className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-200 text-xs focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none cursor-pointer transition-colors"
+                  className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2.5 text-slate-200 text-xs focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none cursor-pointer transition-colors"
                 >
                   {categoryOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -375,7 +375,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                     type="text"
                     {...register("description")}
                     placeholder="Datacenter Luanda Sul • Rack R-04"
-                    className="w-full bg-[#080c14] border border-slate-800 rounded-xl pl-9 pr-3.5 py-2.5 text-slate-200 text-xs focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-colors"
+                    className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl pl-9 pr-3.5 py-2.5 text-slate-200 text-xs focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-colors"
                   />
                   <MapPin className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
                 </div>
@@ -385,7 +385,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
 
           {/* SEÇÃO 2: MÉTODO DE SONDAGEM DE REDE */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
+            <div className="flex items-center justify-between border-b border-obsidian-800/80 pb-2.5">
               <h3 className="font-display font-semibold text-sm text-slate-200 flex items-center gap-2">
                 <Radar className="w-4 h-4 text-emerald-400" />
                 Método de Sondagem & Parâmetros
@@ -394,7 +394,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
             </div>
 
             {/* Segmented Tab Switcher */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-1.5 bg-[#080c14] rounded-xl border border-slate-800/80">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-1.5 bg-obsidian-950 rounded-xl border border-obsidian-800/80">
               {protocolOptions.map((p) => {
                 const isSelected = protocol === p.value;
                 return (
@@ -407,7 +407,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                     className={`py-2 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       isSelected
                         ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shadow-sm"
-                        : "text-slate-400 hover:text-white hover:bg-slate-800/50 border border-transparent"
+                        : "text-slate-400 hover:text-white hover:bg-obsidian-850/50 border border-transparent"
                     }`}
                   >
                     <span>{p.icon}</span>
@@ -419,7 +419,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
 
             {/* Parâmetros Específicos do Protocolo */}
             {protocol === "ICMP" && (
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 p-4 rounded-xl bg-[#080c14]/60 border border-slate-800/80">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 p-4 rounded-xl bg-obsidian-950/60 border border-obsidian-800/80">
                 <div className="sm:col-span-6 space-y-1.5">
                   <label htmlFor="icmp-ip" className="text-xs text-slate-300 font-medium block">
                     Endereço IP / Hostname Endpoint *
@@ -429,7 +429,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                     type="text"
                     {...register("ipAddress")}
                     placeholder="10.200.0.1"
-                    className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors"
+                    className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors"
                   />
                   {errors.ipAddress && <p className="text-[11px] text-rose-400">{errors.ipAddress.message}</p>}
                 </div>
@@ -443,7 +443,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                     inputMode="numeric"
                     pattern="[0-9]*"
                     defaultValue="3"
-                    className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white text-center focus:outline-none focus:border-emerald-500 transition-colors"
+                    className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white text-center focus:outline-none focus:border-emerald-500 transition-colors"
                   />
                 </div>
                 <div className="sm:col-span-3 space-y-1.5">
@@ -454,14 +454,14 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                     id="icmp-timeout"
                     type="text"
                     defaultValue="3000ms"
-                    className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white text-center focus:outline-none focus:border-emerald-500 transition-colors"
+                    className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white text-center focus:outline-none focus:border-emerald-500 transition-colors"
                   />
                 </div>
               </div>
             )}
 
             {protocol === "HTTP" && (
-              <div className="space-y-4 p-4 rounded-xl bg-[#080c14]/60 border border-slate-800/80">
+              <div className="space-y-4 p-4 rounded-xl bg-obsidian-950/60 border border-obsidian-800/80">
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                   <div className="sm:col-span-8 space-y-1.5">
                     <label className="text-xs text-slate-300 font-medium block">URL Endpoint HTTP/S *</label>
@@ -469,14 +469,14 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                       type="url"
                       {...register("httpConfig.url")}
                       placeholder="https://10.200.0.1/healthz"
-                      className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors"
+                      className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors"
                     />
                   </div>
                   <div className="sm:col-span-4 space-y-1.5">
                     <label className="text-xs text-slate-300 font-medium block">Método</label>
                     <select
                       {...register("httpConfig.method")}
-                      className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
+                      className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
                     >
                       <option value="GET">GET</option>
                       <option value="POST">POST</option>
@@ -491,7 +491,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                       type="text"
                       defaultValue="200,201,204"
                       {...register("httpConfig.expectedStatusCodes")}
-                      className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -500,7 +500,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                       type="text"
                       {...register("ipAddress")}
                       placeholder="10.200.0.1"
-                      className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                 </div>
@@ -508,14 +508,14 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
             )}
 
             {protocol === "TCP" && (
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 p-4 rounded-xl bg-[#080c14]/60 border border-slate-800/80">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 p-4 rounded-xl bg-obsidian-950/60 border border-obsidian-800/80">
                 <div className="sm:col-span-8 space-y-1.5">
                   <label className="text-xs text-slate-300 font-medium block">IP Endpoint de Destino *</label>
                   <input
                     type="text"
                     {...register("ipAddress")}
                     placeholder="10.200.0.1"
-                    className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
                   />
                 </div>
                 <div className="sm:col-span-4 space-y-1.5">
@@ -525,7 +525,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                     aria-label="Porta TCP"
                     {...register("tcpConfig.port", { valueAsNumber: true })}
                     placeholder="443"
-                    className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white text-center focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white text-center focus:outline-none focus:border-emerald-500"
                   />
                   {errors.tcpConfig?.port && <p className="text-[11px] text-rose-400">{errors.tcpConfig.port.message}</p>}
                 </div>
@@ -533,14 +533,14 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
             )}
 
             {protocol === "DOCKER" && (
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 p-4 rounded-xl bg-[#080c14]/60 border border-slate-800/80">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 p-4 rounded-xl bg-obsidian-950/60 border border-obsidian-800/80">
                 <div className="sm:col-span-7 space-y-1.5">
                   <label className="text-xs text-slate-300 font-medium block">Nome do Container *</label>
                   <input
                     type="text"
                     {...register("dockerConfig.containerName")}
                     placeholder="traefik-proxy"
-                    className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
                   />
                 </div>
                 <div className="sm:col-span-5 space-y-1.5">
@@ -549,7 +549,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                     type="text"
                     {...register("ipAddress")}
                     placeholder="10.200.0.1"
-                    className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
@@ -557,7 +557,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
 
             {/* SNMP PROTOCOL CONFIGURATION (v1, v2c e v3) */}
             {protocol === "SNMP" && (
-              <div className="space-y-4 p-4 rounded-xl bg-[#080c14]/60 border border-slate-800/80">
+              <div className="space-y-4 p-4 rounded-xl bg-obsidian-950/60 border border-obsidian-800/80">
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                   <div className="sm:col-span-6 space-y-1.5">
                     <label className="text-xs text-slate-300 font-medium block">IP Endpoint do Ativo SNMP *</label>
@@ -565,7 +565,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                       type="text"
                       {...register("ipAddress")}
                       placeholder="10.200.0.1"
-                      className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
                     />
                     {errors.ipAddress && <p className="text-[11px] text-rose-400">{errors.ipAddress.message}</p>}
                   </div>
@@ -574,7 +574,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                     <select
                       data-testid="snmp-version-select"
                       {...register("snmpConfig.version")}
-                      className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
+                      className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
                     >
                       <option value="v1">SNMP v1</option>
                       <option value="v2c">SNMP v2c</option>
@@ -587,7 +587,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                       type="number"
                       defaultValue={161}
                       {...register("snmpConfig.port", { valueAsNumber: true })}
-                      className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white text-center focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white text-center focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                 </div>
@@ -598,7 +598,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
 
                 {/* Parâmetros SNMP v1 / v2c */}
                 {(snmpVersion === "v1" || snmpVersion === "v2c") && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-slate-800/80 pt-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-obsidian-800/80 pt-3">
                     <div className="space-y-1.5">
                       <label htmlFor="snmp-community" className="text-xs text-slate-300 font-medium block">
                         SNMP Community String *
@@ -608,7 +608,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                         type="password"
                         placeholder="public"
                         {...register("snmpConfig.community")}
-                        className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -617,7 +617,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                         type="text"
                         placeholder="1.3.6.1.2.1.1.3.0 (sysUpTime)"
                         {...register("snmpConfig.oid")}
-                        className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
                       />
                     </div>
                   </div>
@@ -625,7 +625,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
 
                 {/* Parâmetros SNMP v3 */}
                 {snmpVersion === "v3" && (
-                  <div className="space-y-3 border-t border-slate-800/80 pt-3">
+                  <div className="space-y-3 border-t border-obsidian-800/80 pt-3">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
                         <label htmlFor="snmp-v3-username" className="text-xs text-slate-300 font-medium block">
@@ -636,7 +636,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                           type="text"
                           placeholder="snmp_noc_admin"
                           {...register("snmpConfig.username")}
-                          className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
+                          className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 font-mono text-xs text-white focus:outline-none focus:border-emerald-500"
                         />
                       </div>
                       <div className="space-y-1.5">
@@ -646,7 +646,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                         <select
                           id="snmp-v3-security-level"
                           {...register("snmpConfig.securityLevel")}
-                          className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
+                          className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
                         >
                           <option value="authPriv">authPriv (Autenticação + Criptografia AES)</option>
                           <option value="authNoPriv">authNoPriv (Autenticação apenas)</option>
@@ -663,7 +663,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                         <select
                           id="snmp-v3-auth-protocol"
                           {...register("snmpConfig.authProtocol")}
-                          className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
+                          className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
                         >
                           <option value="SHA256">SHA-256 (Recomendado)</option>
                           <option value="SHA">SHA-1</option>
@@ -677,7 +677,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                         <select
                           id="snmp-v3-priv-protocol"
                           {...register("snmpConfig.privProtocol")}
-                          className="w-full bg-[#080c14] border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
+                          className="w-full bg-obsidian-950 border border-obsidian-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
                         >
                           <option value="AES128">AES-128</option>
                           <option value="AES256">AES-256</option>
@@ -693,7 +693,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
 
           {/* SEÇÃO 3: LIMIARES OPERACIONAIS & SLA (IDÊNTICO AO MOCKUP) */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
+            <div className="flex items-center justify-between border-b border-obsidian-800/80 pb-2.5">
               <h3 className="font-display font-semibold text-sm text-slate-200 flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-amber-400" />
                 Limiares de Alerta & Tolerância
@@ -703,7 +703,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Intervalo de Sondagem */}
-              <div className="bg-[#080c14]/70 p-4 rounded-xl border border-slate-800 space-y-2">
+              <div className="bg-obsidian-950/70 p-4 rounded-xl border border-obsidian-800 space-y-2">
                 <div className="flex justify-between items-center text-xs">
                   <label htmlFor="device-interval" className="text-slate-400 font-medium cursor-pointer">
                     Intervalo de Sondagem (segundos)
@@ -732,7 +732,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                   aria-label="Controle deslizante de intervalo"
                   value={Math.min(Math.max(intervalSeconds || 5, 5), 120)}
                   onChange={(e) => setValue("intervalSeconds", Number(e.target.value), { shouldValidate: true })}
-                  className="w-full accent-emerald-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
+                  className="w-full accent-emerald-500 h-1.5 bg-obsidian-850 rounded-lg cursor-pointer"
                 />
                 <div className="flex justify-between items-center">
                   <p className="text-[11px] text-slate-500">Sondagem contínua</p>
@@ -743,7 +743,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
               </div>
 
               {/* Limiar de Degradação (Amber Alert) */}
-              <div className="bg-[#080c14]/70 p-4 rounded-xl border border-amber-500/20 space-y-2">
+              <div className="bg-obsidian-950/70 p-4 rounded-xl border border-amber-500/20 space-y-2">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-amber-300 font-medium">Limiar Degradação</span>
                   <span className="font-mono text-amber-400 font-bold">{latencyWarningMs}ms</span>
@@ -754,13 +754,13 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                   max="1000"
                   aria-label="Limiar degradação"
                   {...register("thresholds.latencyWarningMs", { valueAsNumber: true })}
-                  className="w-full accent-amber-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
+                  className="w-full accent-amber-500 h-1.5 bg-obsidian-850 rounded-lg cursor-pointer"
                 />
                 <p className="text-[11px] text-slate-500">Alerta se RTT &gt; {latencyWarningMs}ms</p>
               </div>
 
               {/* Limiar Crítico DOWN */}
-              <div className="bg-[#080c14]/70 p-4 rounded-xl border border-rose-500/20 space-y-2">
+              <div className="bg-obsidian-950/70 p-4 rounded-xl border border-rose-500/20 space-y-2">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-rose-300 font-medium">Limiar Crítico</span>
                   <span className="font-mono text-rose-400 font-bold">{latencyCriticalMs} falhas</span>
@@ -771,14 +771,14 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                   max="10"
                   aria-label="Limiar crítico"
                   {...register("thresholds.latencyCriticalMs", { valueAsNumber: true })}
-                  className="w-full accent-rose-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
+                  className="w-full accent-rose-500 h-1.5 bg-obsidian-850 rounded-lg cursor-pointer"
                 />
                 <p className="text-[11px] text-slate-500">Dispara chamado GLPI</p>
               </div>
             </div>
 
             {/* Switch: Isenção de SLA Inicial */}
-            <div className="flex items-center justify-between p-4 rounded-xl bg-[#080c14]/70 border border-slate-800">
+            <div className="flex items-center justify-between p-4 rounded-xl bg-obsidian-950/70 border border-obsidian-800">
               <div className="flex items-center gap-3">
                 <Hourglass className="w-5 h-5 text-slate-400" />
                 <div>
@@ -790,13 +790,13 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" {...register("slaExemption48h")} className="sr-only peer" />
-                <div className="w-10 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:bg-emerald-500"></div>
+                <div className="w-10 h-5 bg-obsidian-850 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:bg-emerald-500"></div>
               </label>
             </div>
           </div>
 
           {/* FOOTER COM BOTÕES DE AÇÃO */}
-          <div className="border-t border-slate-800/80 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="border-t border-obsidian-800/80 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-2 font-mono text-xs">
               {testConnStatus === "idle" && (
                 <span className="text-slate-500 text-[11px]">Nenhum teste prévio executado</span>
@@ -825,7 +825,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-obsidian-850/50 transition-colors cursor-pointer"
               >
                 Cancelar
               </button>
@@ -834,7 +834,7 @@ export const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
                 type="button"
                 onClick={handleTestConnection}
                 disabled={testingConn}
-                className="px-4 py-2 rounded-xl text-xs font-medium text-slate-200 bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-medium text-slate-200 bg-obsidian-850/80 hover:bg-obsidian-850 border border-obsidian-700/60 flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Zap className={`w-3.5 h-3.5 text-amber-400 ${testingConn ? "animate-spin" : ""}`} />
                 <span>{testingConn ? "Testando..." : "Testar Conexão"}</span>

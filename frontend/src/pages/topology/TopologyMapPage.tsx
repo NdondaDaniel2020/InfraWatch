@@ -570,7 +570,7 @@ export const TopologyMapPage: React.FC<TopologyMapPageProps> = ({
 
       {/* 2. Área do Canvas & Drawer Lateral */}
       <div className="flex-1 flex overflow-hidden relative">
-        <main
+        <div
           id="main-content"
           className="flex-1 relative overflow-hidden bg-obsidian-950 focus:outline-none"
         >
@@ -726,7 +726,7 @@ export const TopologyMapPage: React.FC<TopologyMapPageProps> = ({
               </button>
             </div>
           )}
-        </main>
+        </div>
 
         {/* 3. Drawer Lateral de Inspeção de Dispositivo */}
         <TopologyInspectorDrawer
