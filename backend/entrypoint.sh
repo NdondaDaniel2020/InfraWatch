@@ -55,11 +55,15 @@ if [ -d "/run/secrets" ]; then
 fi
 
 # ------------------------------------------------------------------------------
-# Constrói DATABASE_URL e REDIS_URL a partir dos componentes + segredos exportados.
-# Evita senhas embutidas no .env de produção (os componentes individuais são seguros).
+# Constrói DATABASE_URL, ALEMBIC_DATABASE_URL e REDIS_URL a partir dos componentes
+# + segredos exportados. Suporta PgBouncer (porta 6432) para runtime e mantém
+# conexão DDL direta (porta 5432) para migrações Alembic (Issue #232).
 # ------------------------------------------------------------------------------
 if [ -n "${POSTGRES_PASSWORD:-}" ] && [ -n "${POSTGRES_HOST:-}" ]; then
-    export DATABASE_URL="postgresql+asyncpg://${POSTGRES_USER:-infrawatch_user}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-infrawatch_db}"
+    DB_RUNTIME_HOST="${PGBOUNCER_HOST:-$POSTGRES_HOST}"
+    DB_RUNTIME_PORT="${PGBOUNCER_PORT:-${POSTGRES_PORT:-5432}}"
+    export DATABASE_URL="postgresql+asyncpg://${POSTGRES_USER:-infrawatch_user}:${POSTGRES_PASSWORD}@${DB_RUNTIME_HOST}:${DB_RUNTIME_PORT}/${POSTGRES_DB:-infrawatch_db}"
+    export ALEMBIC_DATABASE_URL="postgresql+asyncpg://${POSTGRES_USER:-infrawatch_user}:${POSTGRES_PASSWORD}@${DIRECT_POSTGRES_HOST:-$POSTGRES_HOST}:${DIRECT_POSTGRES_PORT:-5432}/${POSTGRES_DB:-infrawatch_db}"
 fi
 
 if [ -n "${REDIS_PASSWORD:-}" ] && [ -n "${REDIS_HOST:-}" ]; then

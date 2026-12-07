@@ -96,8 +96,23 @@ class TestDockerComposeConfig(unittest.TestCase):
         self.assertIn("test", healthcheck)
         self.assertTrue(any("redis-cli" in arg for arg in healthcheck["test"]))
 
+    def test_pgbouncer_configuration(self):
+        """Valida imagem, portas, pool_mode e segredos do PgBouncer."""
+        pgbouncer = self.compose_data["services"]["pgbouncer"]
+        self.assertEqual(pgbouncer.get("image"), "edoburu/pgbouncer:v1.23.1")
+        self.assertIn("6432:6432", pgbouncer.get("ports", []))
+        env = pgbouncer.get("environment", {})
+        self.assertEqual(env.get("POOL_MODE"), "transaction")
+        self.assertEqual(env.get("MAX_CLIENT_CONN"), 1000)
+        self.assertEqual(env.get("DEFAULT_POOL_SIZE"), 20)
+        self.assertIn("postgres_password", pgbouncer.get("secrets", []))
+        self.assertEqual(
+            pgbouncer.get("depends_on", {}).get("postgres", {}).get("condition"),
+            "service_healthy",
+        )
+
     def test_api_service_build_and_dependencies(self):
-        """Valida se a API usa Dockerfile.api, opera com isolamento de rede (sem porta 8000 pública) e depende do Postgres e Redis saudáveis."""
+        """Valida se a API usa Dockerfile.api, opera com isolamento de rede (sem porta 8000 pública) e depende do PgBouncer e Redis saudáveis."""
         api = self.compose_data["services"]["infrawatch-api"]
         build_cfg = api.get("build", {})
         self.assertEqual(build_cfg.get("context"), "./backend")
@@ -106,8 +121,10 @@ class TestDockerComposeConfig(unittest.TestCase):
         self.assertNotIn("8000:8000", api.get("ports", []))
 
         depends_on = api.get("depends_on", {})
-        self.assertEqual(depends_on.get("postgres", {}).get("condition"), "service_healthy")
+        self.assertEqual(depends_on.get("pgbouncer", {}).get("condition"), "service_healthy")
         self.assertEqual(depends_on.get("redis", {}).get("condition"), "service_healthy")
+        self.assertEqual(api.get("environment", {}).get("PGBOUNCER_HOST"), "pgbouncer")
+        self.assertEqual(api.get("environment", {}).get("PGBOUNCER_PORT"), "6432")
 
     def test_api_dockerfile_healthcheck_endpoint(self):
         """Garante que o Dockerfile.api aponta o HEALTHCHECK para /api/health."""
