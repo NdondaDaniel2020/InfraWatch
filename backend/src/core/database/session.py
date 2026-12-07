@@ -46,13 +46,16 @@ def get_engine() -> AsyncEngine:
         if ":memory:" in db_url:
             engine_kwargs["poolclass"] = pool.StaticPool
     else:
-        # Configurações de Pool para PostgreSQL em alta concorrência
-        # e proteção contra queries e locks lentos (Checklist Hardening Ponto 2)
+        # Configurações de Pool para PostgreSQL em alta concorrência,
+        # compatibilidade com PgBouncer (pool_mode=transaction) e proteção
+        # contra queries e locks lentos (Checklist Hardening Ponto 2 / Issue #232)
         connect_args: dict[str, Any] = {
+            "statement_cache_size": 0,
+            "prepared_statement_cache_size": 0,
             "server_settings": {
                 "statement_timeout": str(settings.DB_STATEMENT_TIMEOUT_MS),
                 "lock_timeout": str(settings.DB_LOCK_TIMEOUT_MS),
-            }
+            },
         }
         engine_kwargs.update(
             {
