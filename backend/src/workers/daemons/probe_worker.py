@@ -28,6 +28,7 @@ from src.contexts.inventory.consumers.inventory_changes_consumer import (
 )
 from src.contexts.inventory.database.models import DeviceModel
 from src.contexts.telemetry.services.batch_writer import MetricsBatchWriter
+from src.core.config import get_settings
 from src.core.database.outbox_repository import OutboxRepository
 from src.core.database.session import get_session_factory
 from src.core.messaging.resilient_bus import ResilientEventBus
@@ -49,16 +50,33 @@ class ProbeWorkerDaemon:
         session_factory: async_sessionmaker[AsyncSession],
         reconciliation_interval_seconds: int = 300,
         max_concurrent_probes: int = 250,
-        probe_timeout_ms: int = 2000,
+        probe_timeout_ms: int | None = None,
+        retry_threshold: int | None = None,
+        recovery_threshold: int | None = None,
+        hold_down_seconds: float | None = None,
         telemetry_flush_interval_seconds: float = 5.0,
         executor: ProbeExecutor | None = None,
         batch_writer: MetricsBatchWriter | None = None,
     ) -> None:
+        settings = get_settings()
         self.schedule = InMemorySchedule()
         self.event_bus = event_bus
         self.session_factory = session_factory
         self.reconciliation_interval = reconciliation_interval_seconds
-        self.probe_timeout_ms = probe_timeout_ms
+        self.probe_timeout_ms = (
+            probe_timeout_ms if probe_timeout_ms is not None else settings.PROBE_TIMEOUT_MS
+        )
+        self.retry_threshold = (
+            retry_threshold if retry_threshold is not None else settings.PROBE_RETRY_THRESHOLD
+        )
+        self.recovery_threshold = (
+            recovery_threshold
+            if recovery_threshold is not None
+            else settings.PROBE_RECOVERY_THRESHOLD
+        )
+        self.hold_down_seconds = (
+            hold_down_seconds if hold_down_seconds is not None else settings.PROBE_HOLD_DOWN_SECONDS
+        )
 
         self.executor = executor or ProbeExecutor(max_concurrent=max_concurrent_probes)
         self.batch_writer = batch_writer or MetricsBatchWriter(
@@ -82,7 +100,11 @@ class ProbeWorkerDaemon:
     def get_evaluator(self, device_id: UUID, initial_status: str | None = None) -> FailureEvaluator:
         """Recupera ou instancia um FailureEvaluator dedicado ao dispositivo."""
         if device_id not in self._evaluators:
-            evaluator = FailureEvaluator()
+            evaluator = FailureEvaluator(
+                retry_threshold=self.retry_threshold,
+                recovery_threshold=self.recovery_threshold,
+                hold_down_seconds=self.hold_down_seconds,
+            )
             if initial_status:
                 evaluator.current_status = evaluator._state_machine._coerce_status(initial_status)
             self._evaluators[device_id] = evaluator

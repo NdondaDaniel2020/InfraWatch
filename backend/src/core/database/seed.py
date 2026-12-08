@@ -87,7 +87,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 5432,
         "protocol": "tcp",
         "category": "DATABASE",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 50.0, "max_loss_percent": 0.0},
     },
     {
@@ -97,7 +97,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 6379,
         "protocol": "tcp",
         "category": "DATABASE",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 30.0, "max_loss_percent": 0.0},
     },
     {
@@ -107,7 +107,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 8000,
         "protocol": "http",
         "category": "SERVER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 200.0, "max_loss_percent": 0.0},
     },
     {
@@ -117,7 +117,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 3000,
         "protocol": "http",
         "category": "SERVER",
-        "interval_seconds": 15,
+        "interval_seconds": 60,
         "thresholds": {"max_latency_ms": 300.0, "max_loss_percent": 0.0},
     },
     {
@@ -127,7 +127,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 0,
         "protocol": "icmp",
         "category": "ROUTER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 10.0, "max_loss_percent": 0.0},
     },
     {
@@ -137,7 +137,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 0,
         "protocol": "docker",
         "category": "CONTAINER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 100.0, "max_loss_percent": 0.0},
     },
     {
@@ -147,7 +147,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 0,
         "protocol": "docker",
         "category": "CONTAINER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 100.0, "max_loss_percent": 0.0},
     },
     # === Nós da Topologia Containerlab (Lab de Rede) ===
@@ -158,7 +158,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 0,
         "protocol": "icmp",
         "category": "ROUTER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 10.0, "max_loss_percent": 0.0},
     },
     {
@@ -168,7 +168,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 80,
         "protocol": "http",
         "category": "SERVER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 50.0, "max_loss_percent": 0.0},
     },
     {
@@ -178,7 +178,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 80,
         "protocol": "http",
         "category": "SERVER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 50.0, "max_loss_percent": 0.0},
     },
     {
@@ -188,7 +188,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 53,
         "protocol": "tcp",
         "category": "SERVER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 20.0, "max_loss_percent": 0.0},
     },
     {
@@ -198,7 +198,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 161,
         "protocol": "snmp",
         "category": "ROUTER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {
             "max_latency_ms": 10.0,
             "max_loss_percent": 0.0,
@@ -225,7 +225,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 0,
         "protocol": "docker",
         "category": "CONTAINER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 100.0, "max_loss_percent": 0.0},
     },
     # === Dispositivos Físicos da Rede Local (Teste ICMP) ===
@@ -236,7 +236,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 0,
         "protocol": "icmp",
         "category": "SERVER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 20.0, "max_loss_percent": 0.0},
     },
     {
@@ -246,7 +246,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 0,
         "protocol": "icmp",
         "category": "SERVER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 30.0, "max_loss_percent": 0.0},
     },
     {
@@ -256,7 +256,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 0,
         "protocol": "icmp",
         "category": "SERVER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 50.0, "max_loss_percent": 0.0},
     },
     {
@@ -266,7 +266,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 0,
         "protocol": "icmp",
         "category": "SERVER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {
             "max_latency_ms": 50.0,
             "max_loss_percent": 0.0,
@@ -287,7 +287,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 0,
         "protocol": "icmp",
         "category": "SERVER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 50.0, "max_loss_percent": 0.0},
     },
     {
@@ -297,7 +297,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 0,
         "protocol": "icmp",
         "category": "SERVER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 50.0, "max_loss_percent": 0.0},
     },
     {
@@ -307,7 +307,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 0,
         "protocol": "icmp",
         "category": "SERVER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 50.0, "max_loss_percent": 0.0},
     },
     {
@@ -317,7 +317,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 0,
         "protocol": "icmp",
         "category": "SERVER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {"max_latency_ms": 100.0, "max_loss_percent": 0.0},
     },
     # === Dispositivos Canônicos dos Clientes (Mocks Frontend) ===
@@ -329,7 +329,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 22,
         "protocol": "icmp",
         "category": "SWITCH",
-        "interval_seconds": 15,
+        "interval_seconds": 60,
         "thresholds": {
             "max_latency_ms": 10.0,
             "max_loss_percent": 0.0,
@@ -351,7 +351,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 22,
         "protocol": "icmp",
         "category": "SWITCH",
-        "interval_seconds": 15,
+        "interval_seconds": 60,
         "thresholds": {
             "max_latency_ms": 10.0,
             "max_loss_percent": 0.0,
@@ -373,7 +373,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 0,
         "protocol": "icmp",
         "category": "ROUTER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {
             "max_latency_ms": 25.0,
             "max_loss_percent": 0.0,
@@ -395,7 +395,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 0,
         "protocol": "icmp",
         "category": "ROUTER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {
             "max_latency_ms": 5.0,
             "max_loss_percent": 0.0,
@@ -418,7 +418,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 443,
         "protocol": "http",
         "category": "SERVER",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {
             "max_latency_ms": 100.0,
             "max_loss_percent": 0.0,
@@ -440,7 +440,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 5432,
         "protocol": "tcp",
         "category": "DATABASE",
-        "interval_seconds": 10,
+        "interval_seconds": 30,
         "thresholds": {
             "max_latency_ms": 20.0,
             "max_loss_percent": 0.0,
@@ -463,7 +463,7 @@ DEMO_DEVICES: list[dict[str, Any]] = [
         "port": 0,
         "protocol": "icmp",
         "category": "ROUTER",
-        "interval_seconds": 15,
+        "interval_seconds": 60,
         "thresholds": {
             "max_latency_ms": 15.0,
             "max_loss_percent": 0.0,
