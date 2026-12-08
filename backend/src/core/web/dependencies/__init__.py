@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from src.core.web.dependencies.database import (
     DbSessionDep,
+    ReadDbSessionDep,
     SqlAlchemyUnitOfWork,
     UnitOfWorkDep,
     get_db_session,
+    get_read_db_session,
     get_unit_of_work,
 )
 from src.core.web.dependencies.infrastructure import (
@@ -26,12 +28,14 @@ __all__ = [
     "EventBusDep",
     "PaginationParams",
     "PaginationParamsDep",
+    "ReadDbSessionDep",
     "RedisDep",
     "SqlAlchemyUnitOfWork",
     "UnitOfWorkDep",
     "get_db_session",
     "get_event_bus",
     "get_pagination_params",
+    "get_read_db_session",
     "get_redis_client",
     "get_unit_of_work",
 ]
