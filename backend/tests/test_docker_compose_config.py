@@ -99,7 +99,7 @@ class TestDockerComposeConfig(unittest.TestCase):
     def test_pgbouncer_configuration(self):
         """Valida imagem, portas, pool_mode e segredos do PgBouncer."""
         pgbouncer = self.compose_data["services"]["pgbouncer"]
-        self.assertEqual(pgbouncer.get("image"), "edoburu/pgbouncer:v1.23.1")
+        self.assertEqual(pgbouncer.get("image"), "edoburu/pgbouncer:v1.23.1-p3")
         self.assertIn("6432:6432", pgbouncer.get("ports", []))
         env = pgbouncer.get("environment", {})
         self.assertEqual(env.get("POOL_MODE"), "transaction")
