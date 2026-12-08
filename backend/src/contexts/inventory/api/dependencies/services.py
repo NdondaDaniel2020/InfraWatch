@@ -10,7 +10,7 @@ from src.contexts.inventory.repositories.device_repository import DeviceReposito
 from src.contexts.inventory.services.device_command_service import DeviceCommandService
 from src.contexts.inventory.services.device_query_service import DeviceQueryService
 from src.contexts.telemetry.services.telemetry_query_service import TelemetryQueryService
-from src.core.web.dependencies import DbSessionDep, UnitOfWorkDep
+from src.core.web.dependencies import DbSessionDep, ReadDbSessionDep, UnitOfWorkDep
 
 
 def get_device_repository(session: DbSessionDep) -> DeviceRepository:
@@ -26,9 +26,14 @@ def get_device_command_service(
     return DeviceCommandService(uow, repository)
 
 
+def get_read_device_repository(session: ReadDbSessionDep) -> DeviceRepository:
+    """Provedor de dependência somente-leitura para repositório de dispositivos."""
+    return DeviceRepository(session)
+
+
 def get_device_query_service(
-    session: DbSessionDep,
-    repository: DeviceRepository = Depends(get_device_repository),
+    session: ReadDbSessionDep,
+    repository: DeviceRepository = Depends(get_read_device_repository),
 ) -> DeviceQueryService:
     """Provedor de dependência para serviço de consultas de dispositivos."""
     telemetry_service = TelemetryQueryService(session)
