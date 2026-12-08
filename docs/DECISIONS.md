@@ -58,6 +58,10 @@
 48. [ADR-048: Qualidade Estrita de Build e Tipagem no Backend (Remoção de Supressões e Bloat de Produção)](#adr-048-qualidade-estrita-de-build-e-tipagem-no-backend-remoção-de-supressões-e-bloat-de-produção)
 49. [ADR-049: Migração do Refresh Token para Cookie `HttpOnly` e Hardening de Runtime no Frontend](#adr-049-migração-do-refresh-token-para-cookie-httponly-e-hardening-de-runtime-no-frontend)
 50. [ADR-050: Portão de Qualidade E2E, Cobertura Frontend e Testes de Carga/Caos](#adr-050-portão-de-qualidade-e2e-cobertura-frontend-e-testes-de-cargacaos)
+51. [ADR-051: Isolamento Estrito entre Bounded Contexts e Fitness Function AST no CI](#adr-051-isolamento-estrito-entre-bounded-contexts-e-fitness-function-ast-no-ci)
+52. [ADR-052: Eliminação de Chaves Estrangeiras Cruzadas entre Bounded Contexts](#adr-052-eliminação-de-chaves-estrangeiras-cruzadas-entre-bounded-contexts)
+53. [ADR-053: Separação Leitura/Escrita (Read Replicas) para Consultas Analíticas CQRS](#adr-053-separação-leituraescrita-read-replicas-para-consultas-analíticas-cqrs)
+54. [ADR-054: Proteção Anti-Flapping (Hold-Down) e Timeouts Configuráveis de Sondas](#adr-054-proteção-anti-flapping-hold-down-e-timeouts-configuráveis-de-sondas)
 
 ---
 
@@ -886,3 +890,51 @@
   1. Integrar a execução do Playwright E2E e um gate de cobertura Vitest + orçamento de tamanho de bundle (*bundle budget*) nos workflows de CI do frontend.
   2. Criar suíte de testes de carga e resiliência (`k6` ou `locust`) para validar periodicamente ingestão em lote, conexões SSE concorrentes e reconexão após falha simulada de Redis/Postgres.
 - **Benefício:** Detecção precoce de regressões visuais/funcionais de ponta a ponta e comprovação empírica de escalabilidade e resiliência.
+
+---
+
+### ADR-051: Isolamento Estrito entre Bounded Contexts e Fitness Function AST no CI
+- **Status:** Implementado
+- **Origem:** Auditoria do Monólito Modular (`POM.md`, Falhas 1 e 4; Issues `#370`, `#371`, `#372`).
+- **Problema:** Serviços de aplicação de `sla`, `telemetry` e `network_topology` importavam e instanciavam diretamente repositórios internos (`repositories/` e `database/`) de outros Bounded Contexts (`alerting`, `iam`, `inventory`, `network_topology`), violando encapsulamento e sem barreira automatizada no CI.
+- **Decisão:**
+  1. Proibir qualquer importação direta de camadas `repositories` ou `database` pertencentes a outro Bounded Context; a comunicação inter-contexto ocorre exclusivamente por serviços públicos / portas de consulta (`IncidentService`, `OrganizationService`, `DeviceQueryService`, `DeviceCommandService`, `TopologyService`).
+  2. Em dependências mútuas entre serviços (como `TelemetryQueryService` <-> `DeviceQueryService` / `TopologyService`), adotar importação sob `TYPE_CHECKING` e resolução *lazy* passando `telemetry_service=self` para eliminar ciclos de importação e recursão.
+  3. Instituir uma Fitness Function automatizada via AST em `backend/tests/unit/core/test_bounded_context_isolation.py`, executada no CI em cada PR.
+- **Benefício:** Fronteiras de domínio realmente encapsuladas, evoluções internas seguras por contexto e bloqueio automático de regressões arquiteturais no pipeline.
+
+---
+
+### ADR-052: Eliminação de Chaves Estrangeiras Cruzadas entre Bounded Contexts
+- **Status:** Implementado
+- **Origem:** Auditoria do Monólito Modular (`POM.md`, Falha 2; Issue `#376`).
+- **Problema:** Tabelas dos contextos `alerting`, `network_topology`, `sla` e `system` declaravam `ForeignKey` físicas apontando para tabelas de outros contextos (`devices`, `organizations`, `users`), acoplando fisicamente o esquema SQL e impedindo futura separação de schemas ou bancos.
+- **Decisão:**
+  1. Remover todas as `ForeignKey` cruzadas nos modelos SQLAlchemy de `alerting`, `network_topology`, `sla` e `system`, preservando as colunas UUID indexadas como referências lógicas entre contextos.
+  2. Criar a migração Alembic `021_drop_cross_context_foreign_keys.py` para remover as constraints no PostgreSQL (com `downgrade` reversível e compatibilidade SQLite).
+  3. Estender `backend/tests/unit/core/test_bounded_context_isolation.py` para inspecionar `Base.metadata` e falhar o CI caso alguma nova `ForeignKey` cruze fronteiras de contexto.
+- **Benefício:** Desacoplamento físico do esquema relacional, redução de contenção por locks/cascatas entre domínios e caminho livre para extração de schemas/bancos independentes.
+
+---
+
+### ADR-053: Separação Leitura/Escrita (Read Replicas) para Consultas Analíticas CQRS
+- **Status:** Implementado
+- **Origem:** Auditoria de Escalabilidade (`POM.md`, Falha 3; Issues `#378`, `#382`; atualização operacional do PgBouncer no ADR-027/ADR-034).
+- **Problema:** Consultas analíticas de leitura (NOC Dashboard, Telemetria, Inventário) competiam diretamente com escritas intensas do `ProbeWorker` na mesma instância primária do PostgreSQL. Adicionalmente, o `pgbouncer` (`edoburu/pgbouncer:v1.23.1-p3`) corria como `uid=70` e não conseguia ler `/run/secrets/postgres_password` (`0600`), deixando `userlist.txt` vazio.
+- **Decisão:**
+  1. Adicionar `READ_REPLICA_DATABASE_URL` opcional em `Settings` (`backend/src/core/config.py`) e expor `get_read_engine`, `get_read_session_factory` e `get_read_db_session` em `backend/src/core/database/session.py`, reutilizando `get_engine()` como fallback transparente quando a réplica não está configurada.
+  2. Expor `ReadDbSessionDep` nas dependências transversais (`core/web/dependencies/database.py`) e rotear os serviços CQRS de consulta pura (`TelemetryQueryServiceDep` e `DeviceQueryServiceDep`) para a sessão de leitura.
+  3. No `docker-compose.yml`, executar o entrypoint do `pgbouncer` como `user: "0:0"` apenas para ler `/run/secrets/postgres_password` e reduzir privilégios imediatamente com `/usr/bin/pgbouncer -u postgres`.
+- **Benefício:** Isolamento de carga analítica em réplicas de leitura sem custo extra em desenvolvimento/testes e operação estável e segura do PgBouncer com Docker Secrets.
+
+---
+
+### ADR-054: Proteção Anti-Flapping (Hold-Down) e Timeouts Configuráveis de Sondas
+- **Status:** Implementado
+- **Origem:** Investigação de falsos positivos e *flapping* (`DOWN -> RESOLVED` em ≤ 5 min; Issue `#380`).
+- **Problema:** `ProbeWorkerDaemon` utilizava `probe_timeout_ms = 2000` fixo (penalizando handshakes TLS ou picos transitórios como 100% de perda), alvos de seed usavam `10s`–`15s` e `FailureEvaluator` transitava `DOWN -> UP` após apenas 2 sucessos sem janela mínima de estabilização (*hold-down*).
+- **Decisão:**
+  1. Centralizar em `Settings` (`backend/src/core/config.py`): `PROBE_TIMEOUT_MS=5000`, `PROBE_RETRY_THRESHOLD=3`, `PROBE_RECOVERY_THRESHOLD=3` e `PROBE_HOLD_DOWN_SECONDS=300.0`.
+  2. Implementar janela de estabilização `hold_down_seconds` no `FailureEvaluator` (`backend/src/contexts/alerting/domain/evaluator.py`), impedindo emissão prematura de `IncidentResolvedEvent` antes da expiração do *hold-down* após uma queda.
+  3. Conectar os parâmetros no `ProbeWorkerDaemon` e elevar os intervalos de `seed.py` para `30s`/`60s`.
+- **Benefício:** Eliminação de falsos positivos por micro-latência e supressão de alertas duplicados durante oscilações curtas.
