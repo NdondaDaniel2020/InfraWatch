@@ -8,7 +8,7 @@ from fastapi import Depends
 
 from src.contexts.telemetry.services.heartbeat_service import HeartbeatService
 from src.contexts.telemetry.services.telemetry_query_service import TelemetryQueryService
-from src.core.web.dependencies import DbSessionDep
+from src.core.web.dependencies import DbSessionDep, ReadDbSessionDep
 
 
 async def get_heartbeat_service(session: DbSessionDep) -> HeartbeatService:
@@ -16,7 +16,7 @@ async def get_heartbeat_service(session: DbSessionDep) -> HeartbeatService:
     return HeartbeatService(session=session)
 
 
-async def get_telemetry_query_service(session: DbSessionDep) -> TelemetryQueryService:
+async def get_telemetry_query_service(session: ReadDbSessionDep) -> TelemetryQueryService:
     """Fábrica de injeção de dependência FastAPI para o TelemetryQueryService."""
     return TelemetryQueryService(session=session)
 

@@ -42,6 +42,10 @@ class Settings(BaseSettings):
         default=None,
         alias="DATABASE_URL",
     )
+    READ_REPLICA_DATABASE_URL: str | None = Field(
+        default=None,
+        alias="READ_REPLICA_DATABASE_URL",
+    )
     DB_POOL_SIZE: int = Field(default=20, alias="DB_POOL_SIZE")
     DB_MAX_OVERFLOW: int = Field(default=10, alias="DB_MAX_OVERFLOW")
     DB_POOL_TIMEOUT: int = Field(default=30, alias="DB_POOL_TIMEOUT")

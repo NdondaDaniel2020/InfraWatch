@@ -3,6 +3,7 @@
 from src.core.web.client_info import extract_client_ip, parse_user_agent
 from src.core.web.dependencies import (
     DbSessionDep,
+    ReadDbSessionDep,
     UnitOfWorkDep,
 )
 from src.core.web.error_handlers import register_exception_handlers
@@ -26,6 +27,7 @@ __all__ = [
     "PaginatedResponse",
     "PaginationParams",
     "PaginationParamsDep",
+    "ReadDbSessionDep",
     "UnitOfWorkDep",
     "extract_client_ip",
     "get_pagination_params",

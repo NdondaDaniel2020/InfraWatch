@@ -28,13 +28,10 @@ def build_async_database_url(url: str) -> str:
     return url
 
 
-@lru_cache(maxsize=1)
-def get_engine() -> AsyncEngine:
-    """Cria e retorna uma instância singleton do AsyncEngine."""
+def _build_engine(raw_url: str) -> AsyncEngine:
+    """Constrói um AsyncEngine com configurações de pool e compatibilidade PgBouncer."""
     settings = get_settings()
-    if not settings.DATABASE_URL:
-        raise RuntimeError("DATABASE_URL não configurado")
-    db_url = build_async_database_url(settings.DATABASE_URL)
+    db_url = build_async_database_url(raw_url)
 
     engine_kwargs: dict[str, Any] = {
         "echo": False,
@@ -71,9 +68,39 @@ def get_engine() -> AsyncEngine:
 
 
 @lru_cache(maxsize=1)
+def get_engine() -> AsyncEngine:
+    """Cria e retorna uma instância singleton do AsyncEngine primário (leitura/escrita)."""
+    settings = get_settings()
+    if not settings.DATABASE_URL:
+        raise RuntimeError("DATABASE_URL não configurado")
+    return _build_engine(settings.DATABASE_URL)
+
+
+@lru_cache(maxsize=1)
+def get_read_engine() -> AsyncEngine:
+    """Retorna o AsyncEngine da réplica de leitura ou faz fallback para o primário."""
+    settings = get_settings()
+    if settings.READ_REPLICA_DATABASE_URL:
+        return _build_engine(settings.READ_REPLICA_DATABASE_URL)
+    return get_engine()
+
+
+@lru_cache(maxsize=1)
 def get_session_factory() -> async_sessionmaker[AsyncSession]:
     """Cria e retorna o sessionmaker configurado para sessões assíncronas."""
     engine = get_engine()
+    return async_sessionmaker(
+        bind=engine,
+        class_=AsyncSession,
+        expire_on_commit=False,
+        autoflush=False,
+    )
+
+
+@lru_cache(maxsize=1)
+def get_read_session_factory() -> async_sessionmaker[AsyncSession]:
+    """Cria e retorna o sessionmaker configurado para consultas na réplica de leitura."""
+    engine = get_read_engine()
     return async_sessionmaker(
         bind=engine,
         class_=AsyncSession,
@@ -92,9 +119,22 @@ async def get_db_session() -> AsyncGenerator[AsyncSession, None]:
             await session.close()
 
 
+async def get_read_db_session() -> AsyncGenerator[AsyncSession, None]:
+    """Gerador assíncrono para obtenção e encerramento de sessão de leitura."""
+    session_factory = get_read_session_factory()
+    async with session_factory() as session:
+        try:
+            yield session
+        finally:
+            await session.close()
+
+
 __all__ = [
     "build_async_database_url",
     "get_db_session",
     "get_engine",
+    "get_read_db_session",
+    "get_read_engine",
+    "get_read_session_factory",
     "get_session_factory",
 ]
