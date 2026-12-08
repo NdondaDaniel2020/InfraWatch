@@ -27,12 +27,13 @@ services:
     image: edoburu/pgbouncer:v1.23.1-p3
     container_name: infrawatch-pgbouncer
     restart: always
+    user: "0:0"
     entrypoint:
       - /bin/sh
       - -c
       - >
         export DB_PASSWORD=$$(cat /run/secrets/postgres_password 2>/dev/null | tr -d '\r\n');
-        exec /entrypoint.sh /usr/bin/pgbouncer /etc/pgbouncer/pgbouncer.ini
+        exec /entrypoint.sh /usr/bin/pgbouncer -u postgres /etc/pgbouncer/pgbouncer.ini
     environment:
       DB_HOST: postgres
       DB_PORT: 5432
