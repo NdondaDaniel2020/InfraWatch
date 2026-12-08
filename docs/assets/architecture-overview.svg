@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="100%" height="auto" role="img" aria-labelledby="title desc">
+  <title id="title">InfraWatch — Arquitetura do Sistema (Obsidian Telemetry)</title>
+  <desc id="desc">Diagrama de arquitetura do InfraWatch mostrando a camada de apresentação e gateway Nginx, API FastAPI e workers assíncronos, barramento Redis Streams, pooler PgBouncer, PostgreSQL/TimescaleDB com Read Replica e integrações Zabbix/GLPI.</desc>
+
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#eab308"/>
+    </marker>
+    <marker id="arrow-link" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#60a5fa"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas background (Obsidian Telemetry: color-bg-deep) -->
+  <rect x="0" y="0" width="1120" height="620" rx="12" fill="#070a12"/>
+
+  <!-- Header -->
+  <text x="36" y="42" fill="#eab308" font-family="JetBrains Mono, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" letter-spacing="0.16em">INFRAWATCH · MODULAR MONOLITH ARCHITECTURE</text>
+  <text x="36" y="68" fill="#f8fafc" font-family="Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700">Topologia de Serviços, Mensageria e Persistência</text>
+  <line x1="36" y1="84" x2="1084" y2="84" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
+
+  <!-- ZONES (drawn before arrows and nodes) -->
+  <!-- Zone 1: Presentation & Edge -->
+  <rect x="36" y="108" width="240" height="440" rx="8" fill="rgba(248,250,252,0.02)" stroke="rgba(248,250,252,0.12)" stroke-width="1"/>
+  <rect x="52" y="102" width="154" height="14" rx="2" fill="#070a12"/>
+  <text x="129" y="112" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" text-anchor="middle" letter-spacing="0.14em">PRESENTATION &amp; EDGE</text>
+
+  <!-- Zone 2: Application & Workers -->
+  <rect x="320" y="108" width="380" height="440" rx="8" fill="rgba(248,250,252,0.02)" stroke="rgba(248,250,252,0.12)" stroke-width="1"/>
+  <rect x="336" y="102" width="186" height="14" rx="2" fill="#070a12"/>
+  <text x="429" y="112" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" text-anchor="middle" letter-spacing="0.14em">APPLICATION &amp; WORKERS</text>
+
+  <!-- Zone 3: Messaging & Data -->
+  <rect x="744" y="108" width="340" height="440" rx="8" fill="rgba(248,250,252,0.02)" stroke="rgba(248,250,252,0.12)" stroke-width="1"/>
+  <rect x="760" y="102" width="144" height="14" rx="2" fill="#070a12"/>
+  <text x="832" y="112" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" text-anchor="middle" letter-spacing="0.14em">MESSAGING &amp; DATA</text>
+
+  <!-- ARROWS (drawn before nodes, orthogonal with r=8) -->
+  <!-- Clients -> Nginx Gateway (vertical straight) -->
+  <line x1="156" y1="252" x2="156" y2="316" stroke="#60a5fa" stroke-width="1.4" marker-end="url(#arrow-link)"/>
+  <rect x="108" y="274" width="96" height="18" rx="3" fill="#070a12"/>
+  <text x="156" y="286" fill="#60a5fa" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle">HTTPS · SSE</text>
+
+  <!-- Nginx Gateway -> API (L-path right+up) -->
+  <path d="M 256,374 H 292 Q 300,374 300,366 V 204 Q 300,196 308,196 H 350" fill="none" stroke="#60a5fa" stroke-width="1.4" marker-end="url(#arrow-link)"/>
+  <rect x="272" y="274" width="56" height="18" rx="3" fill="#070a12"/>
+  <text x="300" y="286" fill="#60a5fa" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle">/api/v1</text>
+
+  <!-- API -> PgBouncer (right+down elbow) -->
+  <path d="M 670,186 H 714 Q 722,186 722,194 V 330 Q 722,338 730,338 H 772" fill="none" stroke="#eab308" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+  <rect x="692" y="246" width="60" height="18" rx="3" fill="#070a12"/>
+  <text x="722" y="258" fill="#eab308" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle">SQL R/W</text>
+
+  <!-- API -> Redis Streams (dashed async event/lock) -->
+  <path d="M 670,214 H 710 Q 718,214 718,206 V 196 Q 718,188 726,188 H 772" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow-ink)"/>
+
+  <!-- Probe Workers -> Redis Streams (right+up elbow) -->
+  <path d="M 670,338 H 726 Q 734,338 734,330 V 214 Q 734,206 742,206 H 772" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow-ink)"/>
+
+  <!-- Probe Workers -> PgBouncer (horizontal straight) -->
+  <line x1="670" y1="358" x2="772" y2="358" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+
+  <!-- Outbox & Integration -> Redis Streams (right+up elbow) -->
+  <path d="M 670,464 H 742 Q 750,464 750,456 V 230 Q 750,222 758,222 H 772" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow-ink)"/>
+
+  <!-- PgBouncer -> PostgreSQL Primary & Replica (vertical straight) -->
+  <line x1="914" y1="386" x2="914" y2="416" stroke="#eab308" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+
+  <!-- NODES -->
+  <!-- Node 1: Clients -->
+  <rect x="56" y="148" width="200" height="104" rx="8" fill="#0d1424" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+  <text x="72" y="172" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="0.12em">CLIENTS · REACT / VITE</text>
+  <text x="72" y="196" fill="#f8fafc" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">NOC · TV · Portal</text>
+  <text x="72" y="218" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5">Command Center &amp; Wallboard</text>
+  <text x="72" y="236" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5">Sanitized Client View (HttpOnly)</text>
+
+  <!-- Node 2: Nginx Gateway -->
+  <rect x="56" y="320" width="200" height="108" rx="8" fill="#0d1424" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+  <text x="72" y="344" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="0.12em">REVERSE PROXY · TLS 1.3</text>
+  <text x="72" y="368" fill="#f8fafc" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">Nginx Gateway</text>
+  <text x="72" y="390" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5">SPA Static Volume + CSP</text>
+  <text x="72" y="408" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5">Rate Limit &amp; SSE Buffering Off</text>
+
+  <!-- Node 3: infrawatch-api (Focal Accent #eab308) -->
+  <rect x="354" y="140" width="316" height="114" rx="8" fill="#131c32" stroke="#eab308" stroke-width="1.6"/>
+  <rect x="354" y="140" width="316" height="114" rx="8" fill="rgba(234,179,8,0.06)"/>
+  <text x="372" y="164" fill="#eab308" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" letter-spacing="0.12em">FASTAPI · MODULAR MONOLITH (DDD + CQRS)</text>
+  <text x="372" y="188" fill="#f8fafc" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700">infrawatch-api</text>
+  <text x="372" y="210" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5">7 Bounded Contexts Isolados (AST Enforced)</text>
+  <text x="372" y="228" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5">REST, SSE Stream, Auth RBAC/MFA &amp; Read Routing</text>
+
+  <!-- Node 4: Probe & Sync Workers -->
+  <rect x="354" y="286" width="316" height="108" rx="8" fill="#0d1424" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+  <text x="372" y="310" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="0.12em">MONITORING &amp; ANTI-FLAPPING DAEMONS</text>
+  <text x="372" y="334" fill="#f8fafc" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">Probe, Zabbix &amp; Cleanup</text>
+  <text x="372" y="356" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5">ICMP/HTTP/TCP/Docker (5s timeout, 300s hold-down)</text>
+  <text x="372" y="374" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5">MetricsBatchWriter + Zabbix Sync + Token Cleanup</text>
+
+  <!-- Node 5: Outbox & Integration Workers -->
+  <rect x="354" y="422" width="316" height="104" rx="8" fill="#0d1424" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+  <text x="372" y="446" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="0.12em">EVENT-DRIVEN DELIVERY</text>
+  <text x="372" y="470" fill="#f8fafc" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">Outbox &amp; Integration</text>
+  <text x="372" y="492" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5">Transactional Outbox Relay (LISTEN/NOTIFY)</text>
+  <text x="372" y="510" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5">GLPI Ticket Consumer, Email, Telegram &amp; Webhooks</text>
+
+  <!-- Node 6: Redis Streams -->
+  <rect x="776" y="148" width="276" height="102" rx="8" fill="#0d1424" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+  <text x="794" y="172" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="0.12em">IN-MEMORY BUS &amp; LOCKS</text>
+  <text x="794" y="196" fill="#f8fafc" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">Redis 7 Streams</text>
+  <text x="794" y="218" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5">Consumer Groups, Backoff, DLQ &amp; Rate Limit</text>
+  <text x="794" y="236" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5">SSE Pub/Sub &amp; Distributed Locks</text>
+
+  <!-- Node 7: PgBouncer Pooler -->
+  <rect x="776" y="302" width="276" height="84" rx="8" fill="#0d1424" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+  <text x="794" y="324" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="0.12em">CONNECTION POOLER</text>
+  <text x="794" y="348" fill="#f8fafc" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">PgBouncer (Transaction)</text>
+  <text x="794" y="368" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5">SCRAM-SHA-256 · Docker Secrets (-u postgres)</text>
+
+  <!-- Node 8: PostgreSQL / TimescaleDB (Focal Accent #eab308) -->
+  <rect x="776" y="420" width="276" height="106" rx="8" fill="#131c32" stroke="#eab308" stroke-width="1.6"/>
+  <rect x="776" y="420" width="276" height="106" rx="8" fill="rgba(234,179,8,0.06)"/>
+  <text x="794" y="444" fill="#eab308" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" letter-spacing="0.12em">POSTGRESQL 16 + TIMESCALEDB</text>
+  <text x="794" y="468" fill="#f8fafc" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">Primary + Read Replica</text>
+  <text x="794" y="490" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5">Contextos Isolados (Sem FKs Cruzadas)</text>
+  <text x="794" y="508" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5">Hypertables, Force RLS &amp; ReadDbSessionDep</text>
+
+  <!-- Footer Legend -->
+  <line x1="36" y1="572" x2="1084" y2="572" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
+  <rect x="36" y="586" width="12" height="12" rx="3" fill="#131c32" stroke="#eab308" stroke-width="1.4"/>
+  <text x="56" y="596" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11">Nó Focal (API / Persistência)</text>
+
+  <line x1="250" y1="592" x2="280" y2="592" stroke="#60a5fa" stroke-width="1.4" marker-end="url(#arrow-link)"/>
+  <text x="290" y="596" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11">HTTP / REST / SSE</text>
+
+  <line x1="430" y1="592" x2="460" y2="592" stroke="#eab308" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+  <text x="470" y="596" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11">Caminho Crítico SQL</text>
+
+  <line x1="620" y1="592" x2="650" y2="592" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow-ink)"/>
+  <text x="660" y="596" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif" font-size="11">Eventos Assíncronos / Streams</text>
+
+  <text x="1084" y="596" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">Obsidian Telemetry · ADR-001..054</text>
+</svg>

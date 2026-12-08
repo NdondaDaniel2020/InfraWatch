@@ -22,47 +22,11 @@ Diferente de ferramentas de monitoramento genéricas ou painéis estáticos, o I
 
 ## 🏛️ Arquitetura e Decisões de Engenharia
 
-O sistema é construído como um monólito modular orientado a domínio (DDD) subdividido em serviços desacoplados que compartilham o mesmo repositório e infraestrutura de mensageria:
+O sistema é construído como um monólito modular orientado a domínio (DDD + CQRS) com 7 Bounded Contexts isolados, gateway Nginx, pooler PgBouncer, Read Replicas e mensageria assíncrona via Redis Streams:
 
-```mermaid
-flowchart TD
-    subgraph ClientLayer["Camada de Apresentação"]
-        NOC["NOC Command Center\n(React/Vite)"]
-        TV["Wallboard TV Mode\n(Auto-rotate)"]
-        ClientPortal["Portal do Cliente\n(Sanitized View)"]
-    end
+![Arquitetura InfraWatch — Obsidian Telemetry](docs/assets/architecture-overview.svg)
 
-    subgraph CoreServices["Processos do Sistema"]
-        API["infrawatch-api\nFastAPI (Porta 8000)\nREST, SSE, Auth RBAC, Zabbix Webhook"]
-        ProbeWorker["infrawatch-probe-worker\nAsync Probes ICMP/HTTP/TCP/Docker\n(UID 1000 appuser)"]
-        SocketProxy["infrawatch-docker-proxy\nZero-Trust Socket Proxy\n(POST/DEL=0, Containers/Info=1)"]
-        IntegrationWorker["infrawatch-integration-worker\nGLPI REST Consumer\nWebhooks & Alertas"]
-        OutboxWorker["infrawatch-outbox-worker\nTransactional Outbox Relay\n(LISTEN/NOTIFY <5ms)"]
-        ZabbixWorker["infrawatch-zabbix-sync-worker\nZabbix JSON-RPC Sync\nTelemetria de Hardware"]
-        TokenWorker["infrawatch-token-worker\nLimpeza de Tokens Revogados\n(Distributed Lock)"]
-    end
-
-    subgraph DataBus["Mensageria & Armazenamento"]
-        RedisBus[("Redis Streams\nBus de Eventos & Consumer Groups")]
-        DB[("PostgreSQL / TimescaleDB\nSLA, Topologia, Incidentes & Partições")]
-        GLPI[("GLPI ITSM API\nAbertura de Chamados")]
-        Zabbix[("Zabbix Server 7.0 LTS\nTelemetria & Webhook")]
-    end
-
-    ClientLayer -->|REST & SSE| API
-    ProbeWorker -->|DOCKER_HOST HTTP| SocketProxy
-    SocketProxy -->|Leitura Segura| DockerDaemon[("Host Docker Daemon\n/var/run/docker.sock")]
-    ProbeWorker -->|Publica Telemetria| RedisBus
-    OutboxWorker -->|Drena outbox_events| RedisBus
-    RedisBus -->|Consome Eventos| API
-    RedisBus -->|Consome Alertas| IntegrationWorker
-    IntegrationWorker -->|Abertura & Sync de Tickets| GLPI
-    Zabbix -->|Push Webhook| API
-    ZabbixWorker -->|Pull JSON-RPC| Zabbix
-    API -->|Leitura & Gravação| DB
-    ProbeWorker -->|Grava Métricas| DB
-    IntegrationWorker -->|Atualiza Tickets| DB
-```
+> Visualização gerada com o sistema de design **Obsidian Telemetry** ([versão HTML](docs/assets/architecture-overview.html)).
 
 ### Principais Pilares Arquiteturais
 1. **Desacoplamento por Processos (ADR-001):** A API HTTP não executa coletas pesadas de rede; todo o probing assíncrono reside no `infrawatch-probe-worker`.
