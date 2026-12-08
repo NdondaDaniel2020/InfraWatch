@@ -214,7 +214,9 @@ class TestProbeWorkerPipeline:
     async def test_recovery_from_down_to_up(
         self, worker: ProbeWorkerDaemon, sample_target: ProbeTarget, mock_executor: MagicMock
     ) -> None:
-        """Ativo em DOWN recupera para UP após 2 probes saudáveis consecutivos."""
+        """Ativo em DOWN recupera para UP após atingir recovery_threshold sem hold-down."""
+        worker.recovery_threshold = 2
+        worker.hold_down_seconds = 0.0
         evaluator = worker.get_evaluator(sample_target.device_id)
         evaluator.current_status = evaluator._state_machine._coerce_status("DOWN")
         sample_target.status = "DOWN"
@@ -250,3 +252,10 @@ class TestProbeWorkerPipeline:
         assert not worker._stop_event.is_set()
         worker.stop()
         assert worker._stop_event.is_set()
+
+    def test_default_anti_flapping_and_timeout_settings(self, worker: ProbeWorkerDaemon) -> None:
+        """Valida timeout padrão de 5000ms e parâmetros anti-flapping no daemon."""
+        assert worker.probe_timeout_ms == 5000
+        assert worker.retry_threshold == 3
+        assert worker.recovery_threshold == 3
+        assert worker.hold_down_seconds == 300.0
