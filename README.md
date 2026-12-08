@@ -44,6 +44,7 @@ O sistema é construído como um monólito modular orientado a domínio (DDD + C
 9. **Ingestão Híbrida Zabbix Push/Pull e Bootstrapper Idempotente (ADR-028):** Recepção push instantânea de alarmes via webhook (`/api/v1/integrations/zabbix/webhook`) somada a pull periódico via JSON-RPC, com auto-provisionamento idempotente no startup (`ZabbixWebhookBootstrapper`).
 10. **Thin Controllers, Unit of Work e Coesão Modular (ADR-029):** Rotas HTTP finas delegando orquestração a Handlers e Services desacoplados sob o pacote coeso `src.core.web`.
 11. **Padronização Universal com TIMESTAMPTZ (ADR-030):** Todas as colunas temporais convertidas para UTC com timezone garantindo precisão milimétrica de SLA e compatibilidade universal SQLite/PostgreSQL.
+12. **Hardening, Isolamento DDD e Escalabilidade (ADR-031 a ADR-054):** TimescaleDB com compressão colunar, `FORCE RLS` e views sanitizadas; pooler `PgBouncer` em modo `transaction`; isolamento estrito entre os 7 Bounded Contexts sem `ForeignKey` cruzadas (validado por fitness function AST no CI); suporte a Read Replicas (`ReadDbSessionDep`) para consultas CQRS; proteção anti-flapping (`PROBE_HOLD_DOWN_SECONDS=300s`); e Gateway Reverso `Nginx` com TLS 1.2/1.3.
 
 ---
 
@@ -65,6 +66,13 @@ Toda a documentação técnica, contratos de API, especificações e planos de i
 
 | Documento | Descrição |
 | :--- | :--- |
+| [USER_DOC.md](USER_DOC.md) | Guia do utilizador e operador NOC (serviços, inicialização, RBAC, incidentes e backups) |
+| [DEV_DOC.md](DEV_DOC.md) | Guia técnico para desenvolvedores (setup do zero, build, testes, rede Docker e debugging) |
+| [docs/backend/README.md](docs/backend/README.md) | Arquitetura DDD/Hexagonal/CQRS, Bounded Contexts, daemons, endpoints e testes |
+| [docs/frontend/README.md](docs/frontend/README.md) | Estrutura React + TypeScript, rotas RBAC, Zustand, TanStack Query, SSE e testes |
+| [docs/nginx/README.md](docs/nginx/README.md) | Gateway Reverso Nginx, terminação TLS, SPA estática, proxy API/SSE e segurança |
+| [docs/database/redis/README.md](docs/database/redis/README.md) | Redis Streams, DLQ, rate limiting dual-key, idempotência e locks distribuídos |
+| [docs/database/timescaledb/README.md](docs/database/timescaledb/README.md) | Modelo relacional, hypertable `metrics`, migrations Alembic, RLS e backup/restore |
 | [ARCHITECTURE.MD](ARCHITECTURE.MD) | Arquitetura de software DDD, topologia de processos, barramento de eventos, ADRs e fluxos |
 | [01-PRD.md](docs/01-PRD.md) | Documento de Requisitos de Produto (Escopo, Personas, SLAs, Métricas) |
 | [02-TRD.md](docs/02-TRD.md) | Especificação Técnica (Contratos de API, Integração GLPI/Zabbix, Redis Streams, SSE) |
@@ -74,6 +82,8 @@ Toda a documentação técnica, contratos de API, especificações e planos de i
 | [06-IMPLEMENTATION_PLAN.md](docs/06-IMPLEMENTATION_PLAN.md) | Plano Detalhado de Implementação em 6 Fases com Status de Entrega Atualizado |
 | [07-DISASTER_RECOVERY.md](docs/07-DISASTER_RECOVERY.md) | Procedimento Operacional Padrão de Backup Multi-Destino e Recuperação de Desastres (DR) |
 | [08-TESTING_ENVIRONMENT.md](docs/08-TESTING_ENVIRONMENT.md) | Guia do Ambiente de Testes, Catálogo de Seeds/Credenciais, Suítes e Troubleshooting |
+| [09-DATABASE_PRODUCTION_HARDENING_CHECKLIST.md](docs/09-DATABASE_PRODUCTION_HARDENING_CHECKLIST.md) | Checklist de Hardening do Banco de Dados em Produção (RLS, timeouts, views sanitizadas) |
+| [deploy-readiness.md](docs/deploy-readiness.md) | Lista de verificação operacional e prontidão para deploy em produção |
 | [DECISIONS.md](docs/DECISIONS.md) | Registro de Decisões de Arquitetura (ADR-001 a ADR-054) |
 
 ---
@@ -81,21 +91,21 @@ Toda a documentação técnica, contratos de API, especificações e planos de i
 ## 🛠️ Stack Tecnológica
 
 ### Backend & Workers
-- **Linguagem & Framework:** Python 3.12+, FastAPI
-- **ORM & Banco de Dados:** SQLAlchemy 2.0 (AsyncIO), PostgreSQL 16 com partições de séries temporais e TIMESTAMPTZ
-- **Mensageria & Cache:** Redis 7.2+ (Streams, Consumer Groups, Distributed Locks)
-- **Segurança & Credenciais:** Docker Secrets (`/run/secrets/`), Argon2id, PyJWT, SecretStr
+- **Linguagem & Framework:** Python 3.12+, FastAPI, Uvicorn
+- **ORM & Banco de Dados:** SQLAlchemy 2.0 (AsyncIO), PostgreSQL 16 + TimescaleDB 2.16.1, PgBouncer (Transaction Mode)
+- **Mensageria & Cache:** Redis 7.4 (Streams, Consumer Groups, DLQ, Distributed Locks)
+- **Segurança & Credenciais:** Docker Secrets (`/run/secrets/`), Argon2id, PyJWT, `FORCE RLS`
 
 ### Frontend
-- **Framework & Ferramentas:** React 18, TypeScript 5.5, Vite
-- **Gerenciamento de Estado & Consultas:** TanStack Query (React Query) + Zustand
-- **Estilização & Componentes:** TailwindCSS / CSS puro calibrado no padrão Obsidian Telemetry
-- **Visualização de Dados:** Lucide React, Recharts / ECharts
+- **Framework & Ferramentas:** React 18.3, TypeScript 5.8, Vite 6.2
+- **Gerenciamento de Estado & Consultas:** TanStack Query v5 + Zustand v5
+- **Estilização & Componentes:** Tailwind CSS 3.4 no padrão Obsidian Telemetry
+- **Testes:** Vitest 3 + Playwright
 
 ### Infraestrutura & DevOps
+- Nginx 1.27 (Gateway Reverso TLS 1.2/1.3, HTTP/2 e entrega de SPA)
 - Docker & Docker Compose com Docker Secrets e Docker Socket Proxy
-- Prometheus & Grafana para telemetria de produção
-- GitHub Actions para CI/CD automatizado
+- GitHub Actions para CI/CD automatizado (`pytest`, `mypy`, `ruff`, `vitest`, `playwright`)
 
 ---
 
@@ -114,44 +124,23 @@ Toda a documentação técnica, contratos de API, especificações e planos de i
    cd InfraWatch
    ```
 
-2. **Inicializar os Segredos Seguros (Docker Secrets):**
+2. **Subir a stack completa em contentores (gera segredos e certificados TLS automaticamente):**
    ```bash
-   chmod +x scripts/init-secrets.sh
-   ./scripts/init-secrets.sh
-   # Gera automaticamente os arquivos em secrets/*.txt com permissões restritas (chmod 600)
+   make up
+   # Ou com GLPI e Zabbix integrados:
+   make integration-up
    ```
 
-3. **Iniciar a infraestrutura auxiliar (PostgreSQL + Redis + Socket Proxy):**
+3. **Ou executar localmente fora de contentores (infraestrutura Docker + app local):**
    ```bash
-   docker compose up -d postgres redis infrawatch-docker-proxy
+   make container
+   make migrate
+   make api       # API FastAPI (porta 8000)
+   make workers   # 5 workers assíncronos
+   make front-dev # Frontend Vite
    ```
 
-4. **Executar as migrações de banco:**
-   ```bash
-   cd backend
-   alembic upgrade head
-   ```
-
-5. **Iniciar os serviços e workers assíncronos:**
-   ```bash
-   # Terminal 1: API REST, SSE & Zabbix Webhook
-   uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
-
-   # Terminal 2: Probe Worker (Sondas ICMP, HTTP, TCP e Docker)
-   python -m src.workers.daemons.probe_worker
-
-   # Terminal 3: Integration Worker (GLPI & Notificações)
-   python -m src.workers.daemons.integration_worker
-
-   # Terminal 4: Zabbix Sync Worker (Telemetria periódica de Hardware)
-   python -m src.workers.daemons.zabbix_sync_worker
-
-   # Terminal 5: Outbox Relay Worker (Despacho transacional de eventos para Redis Streams)
-   python -m src.workers.daemons.outbox_relay_worker
-
-   # Terminal 6: Token Cleanup Worker (Expurgo de sessões revogadas com Distributed Lock)
-   python -m src.workers.daemons.token_cleanup_worker
-   ```
+Para instruções detalhadas de uso e desenvolvimento, consulte [USER_DOC.md](USER_DOC.md) e [DEV_DOC.md](DEV_DOC.md).
 
 ### 🧪 Ambientes de Teste de Integração (GLPI & Zabbix)
 
