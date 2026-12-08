@@ -1,7 +1,7 @@
 """Modelos SQLAlchemy 2.0 — Topologia de Rede.
 
-Define as tabelas `topology_nodes` e `topology_edges` com FK soft
-para `devices` (SET NULL ao remover o dispositivo referenciado).
+Define as tabelas `topology_nodes` e `topology_edges` com referência lógica
+para `devices` (sem FK cruzada entre Bounded Contexts).
 """
 
 from __future__ import annotations
@@ -26,9 +26,8 @@ class TopologyNodeModel(Base):
     label: Mapped[str] = mapped_column(String(255))
     node_type: Mapped[str] = mapped_column(String(50))  # device | service | external | cluster
 
-    # Referência soft ao inventário — SET NULL ao excluir o dispositivo
+    # Referência lógica ao inventário (sem FK cruzada entre Bounded Contexts)
     device_id: Mapped[UUID | None] = mapped_column(
-        ForeignKey("devices.id", ondelete="SET NULL"),
         nullable=True,
         index=True,
     )

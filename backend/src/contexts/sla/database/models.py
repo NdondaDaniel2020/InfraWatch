@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Text, func
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Index, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.contexts.sla.domain.models import MaintenanceWindow
@@ -26,12 +26,10 @@ class MaintenanceWindowModel(Base):
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=generate_uuid7)
     device_id: Mapped[UUID | None] = mapped_column(
-        ForeignKey("devices.id", ondelete="CASCADE"),
         nullable=True,
         index=True,
     )
     organization_id: Mapped[UUID | None] = mapped_column(
-        ForeignKey("organizations.id", ondelete="CASCADE"),
         nullable=True,
         index=True,
     )
