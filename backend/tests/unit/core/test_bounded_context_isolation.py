@@ -7,7 +7,10 @@ Impede que qualquer módulo em ``src/contexts/<ctx_a>/`` importe camadas interna
 from __future__ import annotations
 
 import ast
+import importlib
 from pathlib import Path
+
+from src.core.database.base_model import Base
 
 CONTEXTS_ROOT = Path(__file__).resolve().parents[3] / "src" / "contexts"
 FORBIDDEN_INTERNAL_LAYERS = frozenset({"repositories", "database"})
@@ -64,4 +67,41 @@ def test_bounded_contexts_do_not_import_external_repositories_or_database() -> N
     violations = _find_cross_context_violations()
     assert not violations, (
         "Violações de fronteira entre Bounded Contexts detectadas:\n" + "\n".join(violations)
+    )
+
+
+def _find_cross_context_foreign_keys() -> list[str]:
+    """Inspeciona modelos SQLAlchemy para impedir ForeignKeys entre Bounded Contexts."""
+    for models_file in sorted(CONTEXTS_ROOT.glob("*/database/models.py")):
+        ctx_name = models_file.relative_to(CONTEXTS_ROOT).parts[0]
+        importlib.import_module(f"src.contexts.{ctx_name}.database.models")
+
+    table_to_context: dict[str, str] = {}
+    for mapper in Base.registry.mappers:
+        module_parts = mapper.class_.__module__.split(".")
+        if len(module_parts) >= 3 and module_parts[0] == "src" and module_parts[1] == "contexts":
+            table_to_context[mapper.local_table.name] = module_parts[2]
+
+    violations: list[str] = []
+    for table_name, owner_context in sorted(table_to_context.items()):
+        table = Base.metadata.tables.get(table_name)
+        if table is None:
+            continue
+        for fk in table.foreign_keys:
+            target_table = fk.column.table.name
+            target_context = table_to_context.get(target_table)
+            if target_context and target_context != owner_context:
+                violations.append(
+                    f"{table_name}.{fk.parent.name} ({owner_context}) possui ForeignKey "
+                    f"para {target_table}.{fk.column.name} ({target_context})"
+                )
+
+    return violations
+
+
+def test_bounded_contexts_do_not_declare_cross_context_foreign_keys() -> None:
+    """Garante zero chaves estrangeiras físicas cruzando fronteiras de Bounded Contexts."""
+    violations = _find_cross_context_foreign_keys()
+    assert not violations, (
+        "Chaves estrangeiras cruzadas entre Bounded Contexts detectadas:\n" + "\n".join(violations)
     )
