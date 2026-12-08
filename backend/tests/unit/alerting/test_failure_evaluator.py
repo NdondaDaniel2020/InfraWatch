@@ -385,3 +385,38 @@ class TestMovingAverageAndStatelessEvaluations:
         assert res.status == DeviceHealthStatus.MAINTENANCE
         assert not res.status_changed
         assert len(res.events) == 0
+
+
+class TestAntiFlappingHoldDown:
+    def test_hold_down_prevents_premature_recovery_during_flapping(self) -> None:
+        """Impede emissão de RESOLVED antes do término da janela de hold-down."""
+        now = 100.0
+        evaluator = FailureEvaluator(
+            retry_threshold=3,
+            recovery_threshold=3,
+            hold_down_seconds=300.0,
+            clock=lambda: now,
+        )
+        dev_id = uuid4()
+
+        # 3 falhas consecutivas em t=100 -> entra em DOWN
+        for _ in range(3):
+            res_down = evaluator.evaluate(latency_ms=0.0, packet_loss_pct=100.0, device_id=dev_id)
+        assert res_down.status == DeviceHealthStatus.DOWN
+        assert res_down.status_changed
+
+        # 3 probes saudáveis dentro da janela de 300s (t=130, t=160, t=190) -> mantém DOWN
+        for delta in (30.0, 60.0, 90.0):
+            now = 100.0 + delta
+            res_hold = evaluator.evaluate(latency_ms=12.0, packet_loss_pct=0.0, device_id=dev_id)
+            assert res_hold.status == DeviceHealthStatus.DOWN
+            assert not res_hold.status_changed
+            assert res_hold.events == []
+
+        # Após expirar o hold-down (>= 300s, t=405) -> recupera para UP com IncidentResolvedEvent
+        now = 405.0
+        res_up = evaluator.evaluate(latency_ms=12.0, packet_loss_pct=0.0, device_id=dev_id)
+        assert res_up.status == DeviceHealthStatus.UP
+        assert res_up.status_changed
+        assert len(res_up.events) == 1
+        assert isinstance(res_up.events[0], IncidentResolvedEvent)
