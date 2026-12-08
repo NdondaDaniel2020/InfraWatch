@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text, func
+from sqlalchemy import CheckConstraint, DateTime, Index, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.contexts.alerting.domain.incident import (
@@ -24,17 +24,14 @@ class IncidentModel(Base):
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=generate_uuid7)
     device_id: Mapped[UUID] = mapped_column(
-        ForeignKey("devices.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
     organization_id: Mapped[UUID | None] = mapped_column(
-        ForeignKey("organizations.id", ondelete="CASCADE"),
         nullable=True,
         index=True,
     )
     operator_id: Mapped[UUID | None] = mapped_column(
-        ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True,
         index=True,
     )
