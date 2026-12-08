@@ -53,6 +53,12 @@ class Settings(BaseSettings):
     DB_STATEMENT_TIMEOUT_MS: int = Field(default=10000, alias="DB_STATEMENT_TIMEOUT_MS")
     DB_LOCK_TIMEOUT_MS: int = Field(default=5000, alias="DB_LOCK_TIMEOUT_MS")
 
+    # Sondas e Proteção Anti-Flapping (ProbeWorker / FailureEvaluator)
+    PROBE_TIMEOUT_MS: int = Field(default=5000, alias="PROBE_TIMEOUT_MS")
+    PROBE_RETRY_THRESHOLD: int = Field(default=3, alias="PROBE_RETRY_THRESHOLD")
+    PROBE_RECOVERY_THRESHOLD: int = Field(default=3, alias="PROBE_RECOVERY_THRESHOLD")
+    PROBE_HOLD_DOWN_SECONDS: float = Field(default=300.0, alias="PROBE_HOLD_DOWN_SECONDS")
+
     # Redis (Cache, Streams, Lock Distribuído)
     REDIS_HOST: str = Field(default="localhost", alias="REDIS_HOST")
     REDIS_PORT: int = Field(default=6379, alias="REDIS_PORT")
