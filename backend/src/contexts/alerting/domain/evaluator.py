@@ -8,7 +8,9 @@ e IncidentResolvedEvent).
 
 from __future__ import annotations
 
+import time
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
@@ -82,6 +84,8 @@ class FailureEvaluator:
         degraded_packet_loss_min: float = 5.0,
         degraded_packet_loss_max: float = 49.0,
         moving_average_window: int = 10,
+        hold_down_seconds: float = 0.0,
+        clock: Callable[[], float] | None = None,
         state_machine: HealthStateMachine | None = None,
     ) -> None:
         self.retry_threshold = retry_threshold
@@ -90,11 +94,14 @@ class FailureEvaluator:
         self.degraded_packet_loss_min = degraded_packet_loss_min
         self.degraded_packet_loss_max = degraded_packet_loss_max
         self.moving_average_window = moving_average_window
+        self.hold_down_seconds = hold_down_seconds
+        self._clock: Callable[[], float] = clock or time.monotonic
         self._state_machine = state_machine or HealthStateMachine()
 
         self.current_status: DeviceHealthStatus = DeviceHealthStatus.UP
         self.consecutive_failures: int = 0
         self.consecutive_successes: int = 0
+        self._last_down_at: float | None = None
         self._latency_samples: deque[float] = deque(maxlen=moving_average_window)
 
     @property
@@ -410,6 +417,25 @@ class FailureEvaluator:
             )
 
         if new_successes >= self.recovery_threshold:
+            if (
+                active_status == DeviceHealthStatus.DOWN
+                and self.hold_down_seconds > 0
+                and self._last_down_at is not None
+            ):
+                elapsed = self._clock() - self._last_down_at
+                if elapsed < self.hold_down_seconds:
+                    return _StepOutcome(
+                        target_status=active_status,
+                        consecutive_failures=new_failures,
+                        consecutive_successes=new_successes,
+                        events=[],
+                        reason=(
+                            f"Em janela de estabilização anti-flapping "
+                            f"({elapsed:.0f}s/{self.hold_down_seconds:.0f}s); "
+                            f"aguardando hold-down para recuperação"
+                        ),
+                    )
+
             target_status = self._state_machine.transition(active_status, DeviceHealthStatus.UP)
             reason = f"Ativo recuperado para UP após {new_successes} probes saudáveis consecutivos"
             event = IncidentResolvedEvent(
@@ -457,6 +483,11 @@ class FailureEvaluator:
         """Consolida e sincroniza o resultado final da avaliação."""
         if sync_internal_status:
             self.current_status = outcome.target_status
+            if outcome.target_status != active_status:
+                if outcome.target_status == DeviceHealthStatus.DOWN:
+                    self._last_down_at = self._clock()
+                elif outcome.target_status == DeviceHealthStatus.UP:
+                    self._last_down_at = None
         if sync_internal_failures:
             self.consecutive_failures = outcome.consecutive_failures
         if sync_internal_successes:
