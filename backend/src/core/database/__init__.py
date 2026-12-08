@@ -6,6 +6,9 @@ from src.core.database.session import (
     build_async_database_url,
     get_db_session,
     get_engine,
+    get_read_db_session,
+    get_read_engine,
+    get_read_session_factory,
     get_session_factory,
 )
 from src.core.database.unit_of_work import (
@@ -22,5 +25,8 @@ __all__ = [
     "build_async_database_url",
     "get_db_session",
     "get_engine",
+    "get_read_db_session",
+    "get_read_engine",
+    "get_read_session_factory",
     "get_session_factory",
 ]
