@@ -13,7 +13,7 @@ from sqlalchemy.pool import StaticPool
 
 from src.contexts.iam.security.tokens import create_access_token
 from src.core.database.base_model import Base
-from src.core.database.session import get_db_session
+from src.core.database.session import get_db_session, get_read_db_session
 from src.main import app
 
 
@@ -56,6 +56,7 @@ def override_get_db(test_session_factory: async_sessionmaker[AsyncSession]):
             yield session
 
     app.dependency_overrides[get_db_session] = _get_test_session
+    app.dependency_overrides[get_read_db_session] = _get_test_session
     yield
     app.dependency_overrides.clear()
 
