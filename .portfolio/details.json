@@ -1,0 +1,33 @@
+{
+  "about": {
+    "pt": "Plataforma Enterprise de Observabilidade de Rede, NOC Telemetry e Gestão Automatizada de Incidentes com GLPI, construída com arquitetura orientada a eventos (DDD + CQRS), 7 Bounded Contexts isolados, Outbox Pattern e Zero-Trust Docker Monitoring.",
+    "en": "Enterprise Network Observability, NOC Telemetry, and Automated GLPI Incident Management platform built with Event-Driven Architecture (DDD + CQRS), 7 isolated Bounded Contexts, Outbox Pattern, and Zero-Trust Docker Monitoring."
+  },
+  "highlights": [
+    "Micro-Probes assíncronos (ICMP, HTTP/HTTPS, TCP, DNS) com proteção anti-flapping",
+    "Outbox Pattern com PostgreSQL LISTEN/NOTIFY (<5ms) e Redis Streams + DLQ",
+    "Integração bidirecional nativa com GLPI e telemetria híbrida Zabbix Push/Pull",
+    "Monitoramento de containers Docker via Zero-Trust Socket Proxy (read-only)",
+    "Cockpit NOC em tempo real (SSE), Modo TV e Portal do Cliente sanitizado com FORCE RLS"
+  ],
+  "architecture": "Monólito modular DDD + CQRS (FastAPI, React 18, TimescaleDB, PgBouncer, Redis Streams, Nginx)",
+  "media": [
+    { "type": "image", "src": "cover.webp", "alt": "InfraWatch — NOC Cockpit Principal" },
+    { "type": "video", "src": "gallery/infrawatch-motion.mp4", "alt": "Apresentação Motion Studio com Capturas Reais (24s)" },
+    { "type": "video", "src": "gallery/infrawatch-pure-motion.mp4", "alt": "Apresentação Motion Studio Pura — Tipografia & Telemetria (16s)" },
+    { "type": "video", "src": "gallery/demo.mp4", "alt": "Walkthrough Completo do Sistema em Uso (1m26s)" },
+    { "type": "image", "src": "gallery/01-login.webp", "alt": "Tela de Login" },
+    { "type": "image", "src": "gallery/02-devices.webp", "alt": "Inventário de Dispositivos & Probes" },
+    { "type": "image", "src": "gallery/03-incidents.webp", "alt": "Gestão Operacional de Incidentes & GLPI" },
+    { "type": "image", "src": "gallery/04-topology.webp", "alt": "Topologia de Rede em Tempo Real" },
+    { "type": "image", "src": "gallery/05-maintenance.webp", "alt": "Janelas de Manutenção" },
+    { "type": "image", "src": "gallery/06-sla.webp", "alt": "Relatórios de SLA Contratual (MTBF/MTTR)" },
+    { "type": "image", "src": "gallery/07-audit.webp", "alt": "Trilha de Auditoria" },
+    { "type": "image", "src": "gallery/08-admin-management.webp", "alt": "Gestão Administrativa & RBAC" },
+    { "type": "image", "src": "gallery/09-dr.webp", "alt": "Disaster Recovery & Backups" },
+    { "type": "image", "src": "gallery/10-security.webp", "alt": "Segurança & Hardening" },
+    { "type": "image", "src": "gallery/11-settings.webp", "alt": "Configurações do Sistema" },
+    { "type": "image", "src": "gallery/12-portal.webp", "alt": "Portal do Cliente Sanitizado" },
+    { "type": "image", "src": "gallery/13-docs.webp", "alt": "Documentação Integrada" }
+  ]
+}
